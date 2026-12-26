@@ -131,7 +131,7 @@ export function AstroDisplay({ insight }: { insight: AstroInsightOutput }) {
       content: (
         <div className="space-y-4">
           <p className="text-[13px] italic text-slate-400 mb-4 px-2">A 12-year window into the upcoming cosmic frequencies and life patterns.</p>
-          {zc && <ZgYear ch={zc} sign={sign} />}
+          {zc && <ZgYear ch={zc} sign={sign} z={zg} />}
           <Accordion type="single" collapsible className="w-full space-y-2">
             {futureWindow(futures).map((data) => (
               <AccordionItem key={data.year} value={String(data.year)} className="border-none bg-white/5 rounded-lg overflow-hidden px-3">

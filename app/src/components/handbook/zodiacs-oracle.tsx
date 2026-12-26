@@ -9,6 +9,9 @@ import * as React from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { AccordionContentWithPlayer } from "@/components/profile-generator/accordion-content-with-player";
 import { K } from "@/lib/curriculum/catalogue";
+import { appNow, useFocusKey } from "@/lib/time/focus";
+import { chineseSignFor } from "@/lib/astrology/chinese-calendar-math";
+import type { HbAnimal } from "@/lib/handbook/types";
 import { animalPolarity, type ZgChapter, type Zodiacs } from "@/lib/handbook/zodiacs";
 import { BookTag, Passage, Title, YoursBadge, itemCls, triggerCls, yoursFirst } from "./handbook-oracle";
 
@@ -179,12 +182,57 @@ export function ZgFive({ ch, sign, element }: { ch: ZgChapter; sign: string; ele
 }
 
 /** "The Year of the Rat", at the top of the Temporal Trajectory. */
-export function ZgYear({ ch, sign }: { ch: ZgChapter; sign: string }) {
+export function ZgYear({ ch, sign, z }: { ch: ZgChapter; sign: string; z?: Zodiacs | null }) {
   if (!ch.year?.text) return null;
   return (
-    <Accordion type="single" collapsible className="w-full space-y-2" data-handbook="zg-year">
-      <Passage value="zg-year" title={<>📖 {ch.year.heading}</>} text={ch.year.text} field="astro.zg.year" variant={K.sign(sign)} />
-    </Accordion>
+    <div data-handbook="zg-year">
+      <Accordion type="single" collapsible className="w-full space-y-2">
+        <Passage value="zg-year" title={<>📖 {ch.year.heading}</>} text={ch.year.text} field="astro.zg.year" variant={K.sign(sign)} />
+      </Accordion>
+      {z && <ZgOtherYears z={z} sign={sign} />}
+    </div>
+  );
+}
+
+/**
+ * "View other animal years": the book's "The Year of the …" passage for every
+ * other animal, in the order their years next come round (from the Focus Date).
+ */
+export function ZgOtherYears({ z, sign }: { z: Zodiacs; sign: string }) {
+  const focusKey = useFocusKey();
+  const others = React.useMemo(() => {
+    const now = appNow();
+    const from = chineseSignFor(now.getDate(), now.getMonth() + 1, now.getFullYear()).zodiacYear;
+    const out: { animal: HbAnimal; year: number; heading: string; text: string; current: boolean }[] = [];
+    for (let y = from; y < from + 12; y++) {
+      const animal = chineseSignFor(15, 6, y).sign as HbAnimal;
+      const p = z.chapters[animal]?.year;
+      if (animal === sign || !p?.text) continue;
+      out.push({ animal, year: y, heading: p.heading, text: p.text, current: y === from });
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [z, sign, focusKey]);
+  if (!others.length) return null;
+  return (
+    <details className="group mt-2 border-t border-white/10 pt-2" data-handbook="zg-other-years">
+      <summary className="cursor-pointer list-none select-none py-1.5 px-1 text-[13px] text-slate-400 hover:text-amber-200 transition-colors">
+        <span className="inline-block transition-transform duration-200 group-open:rotate-90">▸</span> View other animal years →
+      </summary>
+      <Accordion type="single" collapsible className="mt-2 w-full space-y-2">
+        {others.map((o) => (
+          <Passage
+            key={o.animal}
+            value={`zg-year-${o.animal}`}
+            title={<>📖 {o.heading} · {o.year}</>}
+            text={o.text}
+            field="astro.zg.year"
+            variant={K.sign(o.animal)}
+            yours={o.current ? "This year" : undefined}
+          />
+        ))}
+      </Accordion>
+    </details>
   );
 }
 

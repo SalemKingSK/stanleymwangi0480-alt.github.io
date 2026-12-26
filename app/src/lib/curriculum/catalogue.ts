@@ -390,7 +390,7 @@ export const FIELDS: FieldDef[] = [
     parts: [{ id: "main", label: "Reading" }, { id: "intro", label: "Opening", optional: true }],
     variants: (c) => [K.element(c.insight.element, c.insight.sign)] },
   { id: "astro.zg.year", module: A, topic: "Chinese Zodiacs", label: "The Year of the Animal", kind: "chart", anchor: "astro.oracle", requires: "zodiacs",
-    where: "Astrology › The Animal Oracle › Temporal Trajectory › The Year of the …", blurb: "What each animal's year brings to everyone.",
+    where: "Astrology › The Animal Oracle › Temporal Trajectory › The Year of the …", blurb: "What each animal's year brings to everyone — your own animal's year, and every other animal's under View other animal years.",
     variants: (c) => [K.sign(c.insight.sign)] },
   { id: "astro.zg.fortune", module: A, topic: "Chinese Zodiacs", label: "Fortunes Year by Year", kind: "chart", anchor: "astro.oracle", requires: "zodiacs",
     where: "Astrology › The Animal Oracle › Temporal Trajectory › each year", blurb: "Each animal's fortunes in each of the twelve animal years — 144 passages.",

@@ -180,6 +180,23 @@ describe("Chinese Zodiacs in the Oracle and the Curriculum", () => {
     await act(async () => headers[1].click());
     expect(div.querySelector("[data-handbook='zg-five'] [data-study-open]")!.getAttribute("data-study-open")).toBe("astro.zg.five|Fire Rat");
 
+    // Temporal Trajectory: the own animal's year, then "View other animal years" with every other animal's year from the book.
+    const { setFocusDay } = await import("@/lib/time/focus");
+    await act(async () => setFocusDay({ year: 2030, month: 6, day: 1 }));
+    await act(async () => headers[3].click());
+    const year = div.querySelector<HTMLElement>("[data-handbook='zg-year']")!;
+    expect(year.querySelector("[data-study-open]")!.getAttribute("data-study-open")).toBe("astro.zg.year|Rat");
+    const others = year.querySelector<HTMLDetailsElement>("[data-handbook='zg-other-years']")!;
+    expect(others.querySelector("summary")!.textContent).toContain("View other animal years");
+    const triggers = () => Array.from(others.querySelectorAll<HTMLElement>("[data-study-open]"));
+    expect(triggers().map((t) => [t.textContent, t.getAttribute("data-study-open")])).toEqual([["📖 The Year of the Hare · 2035", "astro.zg.year|Rabbit"]]);
+    await act(async () => triggers()[0].click());
+    expect(others.textContent).toContain("Year of the Hare text.");
+    // In a Hare year it is marked as this year.
+    await act(async () => setFocusDay({ year: 2035, month: 6, day: 1 }));
+    expect(triggers()[0].textContent).toBe("📖 The Year of the Hare · 2035This year");
+    await act(async () => setFocusDay(null));
+
     const found = () => Array.from(div.querySelectorAll<HTMLButtonElement>(".astro-acc-header")).find((h) => h.textContent!.includes("Foundations"))!;
     await act(async () => found().click());
     expect(div.textContent).toContain("Yang Fire Rat");
