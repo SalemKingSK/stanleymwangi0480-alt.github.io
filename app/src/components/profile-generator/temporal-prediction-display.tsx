@@ -1,3 +1,5 @@
+import { useSubjectKind, isEntityKind } from '@/lib/entity';
+import { noPrecedentNote } from '@/lib/numerology/historical-base-rates';
 import { StudyBlock } from "@/lib/curriculum/study-scope";
 import { timingFieldForTitle } from "@/lib/curriculum/catalogue";
 import { appNow } from "@/lib/time/focus";
@@ -155,25 +157,19 @@ function TemporalSection({
 
 // ─── Today Card ───────────────────────────────────────────────────────────────
 function TodayCard({ today }: { today: DailyForecast }) {
-  const bgColor = today.isPowerWindow
-    ? 'rgba(52,211,153,0.08)'
-    : today.avoidMajorDecisions
-    ? 'rgba(239,68,68,0.07)'
-    : 'rgba(167,139,250,0.06)';
-  const borderColor = today.isPowerWindow
-    ? 'rgba(52,211,153,0.22)'
-    : today.avoidMajorDecisions
-    ? 'rgba(239,68,68,0.2)'
-    : 'rgba(167,139,250,0.15)';
+  const kind = useSubjectKind();
+  const bgColor = today.avoidMajorDecisions ? 'rgba(239,68,68,0.07)' : 'rgba(167,139,250,0.06)';
+  const borderColor = today.avoidMajorDecisions ? 'rgba(239,68,68,0.2)' : 'rgba(167,139,250,0.15)';
+  // History instead of a formula: how dated events on this Personal Day turned out.
+  const rate = isEntityKind(kind) ? null : today.historicalBaseRate;
+  const historyLine = rate && rate.n > 0 ? rate.summary : noPrecedentNote(kind);
 
   const todayText = [
     `Personal Day ${today.personalDay}. ${today.dayOfWeek}, ${today.date}.`,
-    today.isPowerWindow ? 'Power Window active.' : '',
-    today.isLuckyDay ? 'Lucky day.' : '',
-    today.isLuckyDate ? 'Lucky date.' : '',
-    today.avoidMajorDecisions ? 'Tread softly — avoid major decisions.' : '',
+    today.avoidMajorDecisions ? 'Tread softly — review before committing to major decisions.' : '',
     today.shortNarrative,
     today.focus ? `Focus: ${today.focus}` : '',
+    historyLine ?? '',
   ].filter(Boolean).join(' ');
 
   return (
@@ -191,10 +187,10 @@ function TodayCard({ today }: { today: DailyForecast }) {
         </div>
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: '0.25rem', marginBottom: '0.5rem' }}>
-        {today.isPowerWindow && <PillBadge color="#34d399">⚡ Power Window</PillBadge>}
-        {today.isLuckyDay && <PillBadge color="#a78bfa">✦ Lucky Day</PillBadge>}
-        {today.isLuckyDate && <PillBadge color="#60a5fa">◈ Lucky Date</PillBadge>}
         {today.avoidMajorDecisions && <PillBadge color="#f87171">⚠ Tread Softly</PillBadge>}
+        {rate && rate.n > 0 && (
+          <PillBadge color="#94a3b8">History · PD {rate.number} · n = {rate.n} · {rate.percent.crisis}% crisis</PillBadge>
+        )}
       </div>
       <AccordionContentWithPlayer text={todayText} />
     </div>
@@ -205,29 +201,29 @@ function TodayCard({ today }: { today: DailyForecast }) {
 const PY_TITLES_LOCAL: Record<number, string> = {
   1:'Year of Beginnings', 2:'Year of Patience', 3:'Year of Expression',
   4:'Year of Foundation', 5:'Year of Change', 6:'Year of the Heart',
-  7:'Year of the Soul', 8:'Year of Power', 9:'Year of Completion',
+  7:'Year of Scrutiny', 8:'Year of Power', 9:'Year of Closure',
 };
 const PY_ONE_LINERS_LOCAL: Record<number, string> = {
   1:'Launch, begin, and seize your independent initiative.',
   2:'Slow down, ally-build, and develop relational intelligence.',
-  3:'Speak, create, and expand your social and creative reach.',
-  4:'Systematize, build, and endure the productive grind.',
-  5:'Embrace necessary change and resist premature anchoring.',
+  3:'Visibility and escalation: what is voiced spreads fast, for praise or for controversy.',
+  4:'Structures under load: foundations either consolidate or show their cracks.',
+  5:'Sudden disruption and realignment: shocks force change, welcome or not.',
   6:'Heal relationships, invest in home and heart, and serve.',
-  7:'Retreat, study deeply, and trust your inner guidance.',
+  7:'Scrutiny and internal reckoning: hidden faults surface; inquiry rewards depth.',
   8:'Harvest what you have earned and claim rightful authority.',
-  9:'Complete, release, forgive, and clear the decks.',
+  9:'Closure and finality: endings arrive, chosen or imposed; accounts are settled.',
 };
 const PY_CAREER_LOCAL: Record<number, string> = {
   1:'The PY 1 field strongly favors new ventures, independent initiatives, and breaking from institutional dependency. Collaborations requiring you to subordinate your vision will stall — prefer the solo or founder role.',
   2:'Advancement comes from behind the scenes. The PY 2 rewards patience, alliance-building, and detail work. Do not force promotions or launches — use this year to position yourself for the PY 3 breakthrough.',
-  3:'Visibility is your career asset this year. Speaking, writing, presenting, and creative output all attract disproportionate reward.',
-  4:'The year of building systems and enduring the grind. No shortcuts will hold. Establish processes, document work, and accept that invisible daily effort is the currency of durable success.',
-  5:'Multiple opportunities will arrive and depart with unusual speed. Change of role, sector, or location is highly favored.',
+  3:'Visibility rises this year, and so does exposure: speaking, writing and presenting travel further than usual, and so do mistakes and controversies. Historically 3 years have escalated both reputations and scandals. Choose ONE vehicle for your voice and check what it says before it spreads.',
+  4:'Structures come under load this year. Systems, contracts and teams either consolidate or show their cracks; shortcuts tend to be exposed. Establish processes, document work, and find weak points before others do.',
+  5:'Sudden change is more likely than usual: roles, sectors, markets or locations can shift quickly, by choice or by shock. The same cycle has brought both breakthroughs and disruptions. Keep buffers, and do not abandon viable long-term structures on impulse.',
   6:'Career advances through service and relationship. Leadership by nurturing is the winning mode.',
-  7:'Career progresses through deep specialization. Research, mastery, and the courage to go deep into a narrow field is the winning strategy. Avoid high-profile launches.',
+  7:'Scrutiny is the career theme: audits, reviews, investigations and hard internal questions are more likely, and hidden faults tend to surface. The same cycle rewards deep specialisation and research. Verify before launching anything high-profile.',
   8:'The harvest year. Promotions, major contracts, and authority assignments cluster here for those who have built their foundation.',
-  9:'Let what is finished be finished. End ventures that have no more yield. Legacy work — books, final projects, culminating achievements — flourishes in the Year 9.',
+  9:'Closure arrives this year, sometimes chosen and often imposed: roles, ventures and arrangements reach their end. Legacy work, final projects and culminating achievements also complete in 9 years. Plan for what ends rather than assuming continuity.',
 };
 
 // ─── Three-Year Arc visual ────────────────────────────────────────────────────
@@ -322,24 +318,24 @@ function ThreeYearArcGrid({ arc }: { arc: TemporalPredictionV2['threeYearArc'] }
 const PM_FOCUS_LOCAL: Record<number, string> = {
   1:'Initiate, assert yourself, make independent decisions',
   2:'Cooperate, listen deeply, sign nothing without re-reading',
-  3:'Communicate, create, and expand your social reach',
-  4:'Systematize, execute methodically, handle practical matters',
-  5:'Expect the unexpected; stay flexible and keep energy high',
+  3:'Communicate with care: words travel further and faster than usual',
+  4:'Check structures and load: inspect before you build on anything',
+  5:'Expect disruption; keep plans flexible and buffers ready',
   6:'Tend relationships, home, and responsibilities with care',
-  7:'Reflect, study, trust intuition over surface information',
-  8:'Handle financial decisions, claim authority, close deals',
-  9:'Complete, forgive, release what has run its course',
+  7:'Scrutinise: verify facts and look for what is hidden',
+  8:'Audit exposure: stress-test money, contracts and authority decisions before committing',
+  9:'Close out: finish, settle, and prepare for endings',
 };
 const PM_SHORT_LOCAL: Record<number, string> = {
   1:'A month to lead and begin. Whatever you initiate now carries the full weight of the annual cycle behind it.',
   2:'A month of subtle progress. Alliances deepen; patience outperforms force.',
-  3:'A month of visibility and expression. Share your ideas — they land with unusual resonance.',
-  4:'A month of honest labor. The groundwork laid here holds for years.',
-  5:'A month of surprises. Stay adaptable; the plan will shift, and that is the point.',
+  3:'A month of visibility. Ideas and messages spread quickly, winning support or stirring controversy.',
+  4:'A month of strain on structures. Weak points show under load; sound groundwork holds.',
+  5:'A month of disruption. Sudden changes are more likely; the plan may have to shift.',
   6:'A month for the heart. Tend the people and spaces that matter to you.',
-  7:'A month for depth. What insight is available only in the quiet?',
-  8:'A month of consequence. Major financial and authority decisions carry lasting weight.',
-  9:'A month for closure. Complete one thing before starting another.',
+  7:'A month of scrutiny. Questions get asked, and hidden faults can surface.',
+  8:'A month of consequence. Financial and authority decisions carry lasting weight in both directions; check the downside first.',
+  9:'A month of closure. Endings and final decisions, chosen or imposed.',
 };
 
 function MonthlyGrid({ birthDay, birthMonth, birthYear }: { birthDay: number; birthMonth: number; birthYear: number }) {
@@ -356,7 +352,7 @@ function MonthlyGrid({ birthDay, birthMonth, birthYear }: { birthDay: number; bi
     PM_SHORT_LOCAL[sel.personalMonth] || '',
     `Focus: ${PM_FOCUS_LOCAL[sel.personalMonth] || sel.focus}.`,
     sel.isOpportunityWindow ? 'This is an Opportunity Window — the month\'s vibration aligns with your year\'s primary theme. Prioritise important initiations and decisions here.' : '',
-    sel.luckyDatesThisMonth.length > 0 ? `Lucky dates this month: ${sel.luckyDatesThisMonth.join(', ')}.` : '',
+    sel.luckyDatesThisMonth.length > 0 ? `Your number's dates this month (a symbolic correspondence, not luck): ${sel.luckyDatesThisMonth.join(', ')}.` : '',
   ].filter(Boolean).join(' ');
 
   return (
@@ -553,13 +549,13 @@ function CheiroDayVisual({ cheiro }: { cheiro: TemporalPredictionV2['cheiroDayIn
     <div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.6rem' }}>
         <div>
-          <p style={{ margin: '0 0 0.3rem', fontSize: '0.7rem', fontFamily: "'Cinzel',serif", letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'rgba(212,175,55,0.6)' }}>Lucky Days</p>
+          <p style={{ margin: '0 0 0.3rem', fontSize: '0.7rem', fontFamily: "'Cinzel',serif", letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'rgba(212,175,55,0.6)' }}>Number Weekdays</p>
           <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: '0.2rem' }}>
             {cheiro.luckyDaysOfWeek.map(d => <PillBadge key={d} color="#a78bfa">{d}</PillBadge>)}
           </div>
         </div>
         <div>
-          <p style={{ margin: '0 0 0.3rem', fontSize: '0.7rem', fontFamily: "'Cinzel',serif", letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'rgba(212,175,55,0.6)' }}>Lucky Dates</p>
+          <p style={{ margin: '0 0 0.3rem', fontSize: '0.7rem', fontFamily: "'Cinzel',serif", letterSpacing: '0.1em', textTransform: 'uppercase' as const, color: 'rgba(212,175,55,0.6)' }}>Number Dates</p>
           <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: '0.2rem' }}>
             {cheiro.luckyDatesThisMonth.slice(0, 6).map(d => <PillBadge key={d} color="#60a5fa">{d}</PillBadge>)}
           </div>
@@ -567,7 +563,7 @@ function CheiroDayVisual({ cheiro }: { cheiro: TemporalPredictionV2['cheiroDayIn
       </div>
       {cheiro.nextPowerWindow && (
         <div style={{ padding: '0.45rem 0.6rem', borderRadius: '0.5rem', background: 'rgba(52,211,153,0.07)', border: '1px solid rgba(52,211,153,0.18)', marginBottom: '0.45rem' }}>
-          <p style={{ margin: 0, fontSize: '0.7rem', color: '#34d399', fontFamily: "'Cinzel',serif", letterSpacing: '0.05em' }}>⚡ Next Power Window: {cheiro.nextPowerWindow}</p>
+          <p style={{ margin: 0, fontSize: '0.7rem', color: '#34d399', fontFamily: "'Cinzel',serif", letterSpacing: '0.05em' }}>◈ Next number date: {cheiro.nextPowerWindow}</p>
         </div>
       )}
     </div>
@@ -644,13 +640,15 @@ function ContradictionList({ contradictions }: { contradictions: TemporalPredict
 
 // ─── Domain Cards ─────────────────────────────────────────────────────────────
 function DomainSection({ domains }: { domains: TemporalPredictionV2['domains'] }) {
+  // Nations and clubs: no relationship or health advice.
+  const entity = isEntityKind(useSubjectKind());
   const entries = [
     { icon: '💼', label: 'Career', text: domains.career },
     { icon: '💑', label: 'Relationships', text: domains.relationships },
     { icon: '💰', label: 'Finances', text: domains.finances },
     { icon: '🌿', label: 'Health', text: domains.health },
     { icon: '🔮', label: 'Spirituality', text: domains.spirituality },
-  ];
+  ].filter(e => !entity || (e.label !== 'Relationships' && e.label !== 'Health'));
   return (
     <div style={{ display: 'flex', flexDirection: 'column' as const, gap: '0.5rem' }}>
       {entries.map(e => (
@@ -710,9 +708,10 @@ function TemporalPredictionInner({
   const tensionText = `${tensionSignature.forceA} and ${tensionSignature.forceB} — ${tensionSignature.nature}. ${tensionSignature.interpretation}`;
 
   const cheiroText = [
-    `Lucky days of the week: ${cheiroDayIntelligence.luckyDaysOfWeek.join(', ')}.`,
-    `Lucky dates this month: ${cheiroDayIntelligence.luckyDatesThisMonth.join(', ')}.`,
-    cheiroDayIntelligence.nextPowerWindow ? `Next power window: ${cheiroDayIntelligence.nextPowerWindow}.` : '',
+    `In Cheiro's system these are correspondences of your Psychic number, not luck, and not a forecast of good fortune.`,
+    `The number's weekdays: ${cheiroDayIntelligence.luckyDaysOfWeek.join(', ')}.`,
+    `The number's dates this month: ${cheiroDayIntelligence.luckyDatesThisMonth.join(', ')}.`,
+    cheiroDayIntelligence.nextPowerWindow ? `Next number date: ${cheiroDayIntelligence.nextPowerWindow}.` : '',
     cheiroDayIntelligence.strongPeriod || '',
   ].filter(Boolean).join(' ');
 
@@ -813,7 +812,7 @@ function TemporalPredictionInner({
       <TemporalSection icon="⚡" title="Tension Signature" subtitle={`${tensionSignature.forceA} ⟷ ${tensionSignature.forceB} — ${tensionSignature.nature}`} text={tensionText} />
 
       {/* ── Cheiro Day Intelligence ──────────────────────── */}
-      <TemporalSection icon="🔯" title="Day Intelligence" subtitle="Lucky days, dates & power windows">
+      <TemporalSection icon="🔯" title="Day Intelligence" subtitle="Your number's weekdays & dates — symbolic, not luck">
         <CheiroDayVisual cheiro={cheiroDayIntelligence} />
         <AccordionContentWithPlayer text={cheiroText} />
       </TemporalSection>

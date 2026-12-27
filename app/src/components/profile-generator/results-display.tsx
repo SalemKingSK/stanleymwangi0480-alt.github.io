@@ -20,6 +20,8 @@ import { NumerologyDisplay } from "./numerology-display";
 import { PrecedentLedger } from "@/components/personal-year/precedent-ledger";
 import { NumberCodexPanel, AnimalCodexPanel } from "@/components/codex/codex-panel";
 import { CosmicFateMap } from "./cosmic-fate-map";
+import { personalYearBaseRate, noPrecedentNote } from "@/lib/numerology/historical-base-rates";
+import { SubjectContext, subjectKindOf, isEntityKind, type SubjectKind } from "@/lib/entity";
 import {
   TemporalPredictionDisplay,
   TemporalPredictionPanel,
@@ -303,20 +305,11 @@ const SEVERITY_ORDER: Record<CosmicAlert["severity"], number> = {
   opportunity: 2,
   info: 3,
 };
-export function generateAlerts(numerology: NumerologyData): CosmicAlert[] {
+export function generateAlerts(numerology: NumerologyData, kind: SubjectKind = "person"): CosmicAlert[] {
   const alerts: CosmicAlert[] = [];
   const today = appNow();
   const todayDate = today.getDate();
   const todayMonth = today.getMonth() + 1;
-  const todayDay = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ][today.getDay()];
   const py = getPersonalYear(numerology.birthDay, numerology.birthMonth);
   const pm = getPersonalMonth(py);
   const psychicNum = reducePsychic(numerology.birthDay);
@@ -334,31 +327,33 @@ export function generateAlerts(numerology: NumerologyData): CosmicAlert[] {
     (hadBirthday ? 0 : 1);
   const nextAge = currentAge + 1;
   // ── 1. Personal Year ───────────────────────────────────────────────────────
+  // Neutral, dual-polarity patterns: the same cycle has produced both the
+  // constructive and the destructive version of its theme.
   if (py === 4) {
     alerts.push({
       id: "py4",
-      severity: "warning",
-      title: "Personal Year 4 — Foundation Cycle",
+      severity: "caution",
+      title: "Personal Year 4 — Structures Under Load",
       message:
-        "The Consolidation Cycle demands patience and structural work. Restriction and forced slowing are the hallmarks of this year. Prioritise foundations, practical systems, and long-term building over ambition and outward expansion. Great effort now is the seed of Year 5 freedom.",
+        "Historically, 4 years are when structures are tested: plans, institutions and finances either consolidate or show their cracks under strain. The same cycle has produced durable foundations and painful audits; the difference is usually whether weak points were found early. Expect scrutiny of anything built in haste.",
     });
   }
   if (py === 7) {
     alerts.push({
       id: "py7",
-      severity: "warning",
-      title: "Personal Year 7 — Retreat & Sacrifice",
+      severity: "caution",
+      title: "Personal Year 7 — Scrutiny & Internal Reckoning",
       message:
-        "An inward, spiritual year of deep reflection and solitude. Avoid major financial or relational decisions — the cosmos requests retreat, not expansion. Trust that inner development now yields substantial outer rewards in the powerful Year 8 that follows.",
+        "In the historical record, 7 years cluster around strain, investigation and internal reckoning: hidden faults come to light, and inquiries, audits or private crises force a hard look inward. The same pattern has produced breakthroughs in research and mastery. Verify before committing; what is examined now shapes what holds next.",
     });
   }
   if (py === 9) {
     alerts.push({
       id: "py9",
       severity: "caution",
-      title: "Personal Year 9 — Great Completion",
+      title: "Personal Year 9 — Closure & Finality",
       message:
-        "The Great Completion cycle brings endings, release, and culmination. Resist clinging to what is already departing from your life. Radical release this year clears the path and unlocks the full creative power of the incoming Year 1 cycle.",
+        "9 years historically mark closure: endings, ruptures and final verdicts, sometimes chosen and often imposed. The same cycle also completes long work and settles accounts. Expect things to finish, and plan for what ends rather than assuming continuity.",
     });
   }
   // ── 2. Personal Month ──────────────────────────────────────────────────────
@@ -366,24 +361,24 @@ export function generateAlerts(numerology: NumerologyData): CosmicAlert[] {
     alerts.push({
       id: "pm4",
       severity: "caution",
-      title: `Personal Month 4 — Consolidation Phase`,
-      message: `This month carries the restrictive vibration of the 4. Slow down, review your structures, and avoid impulsive commitments. Discipline and methodical groundwork will bring the greatest returns during this concentrated window.`,
+      title: `Personal Month 4 — Strain Test`,
+      message: `A month when structures are put under load: delays, inspections and practical bottlenecks surface. Methodical work tends to hold; shortcuts tend to be exposed.`,
     });
   }
   if (pm === 7) {
     alerts.push({
       id: "pm7",
       severity: "caution",
-      title: `Personal Month 7 — Reflection Required`,
-      message: `Personal Month 7 calls for quiet discernment over outward action. Decisions made in haste this month may need revisiting. Reserve energy for inner clarity, solitude, and deeper self-understanding.`,
+      title: `Personal Month 7 — Scrutiny`,
+      message: `A month of scrutiny and internal review: questions get asked, assumptions get examined, and hasty decisions are often revisited. Check the facts before acting.`,
     });
   }
   if (pm === 1) {
     alerts.push({
       id: "pm1",
-      severity: "opportunity",
-      title: `Personal Month 1 — New Beginnings Open`,
-      message: `This is a prime month to launch initiatives, make key decisions, and assert your direction. The number 1 brings fresh starts and elevated personal magnetism. The seeds planted now carry long-cycle momentum.`,
+      severity: "info",
+      title: `Personal Month 1 — New Starts`,
+      message: `A month of beginnings: what is launched now sets direction for the months that follow, the well-prepared starts and the rash ones alike. Begin deliberately.`,
     });
   }
   // ── 3. Missing 8 vulnerability ─────────────────────────────────────────────
@@ -409,65 +404,62 @@ export function generateAlerts(numerology: NumerologyData): CosmicAlert[] {
     if (isCurrentClimax) {
       alerts.push({
         id: "climax-current",
-        severity: "opportunity",
+        severity: "info",
         title: `Age ${currentAge} — Climacteric Year Active`,
-        message: `Your ${ordinal(currentAge)} year is one of the most pivotal of your life. Your Psychic number ${psychicNum} (${cheiro.planet}) reaches a climacteric peak — decisions and events now carry amplified karmic weight and long-lasting consequence. Act on your most important plans, especially on your power days: ${cheiro.luckyDays.primary.join(" and ")}.`,
+        message: `Cheiro counts the ${ordinal(currentAge)} year among the pivotal ones for Psychic number ${psychicNum} (${cheiro.planet}): chapters tend to open or close, and events carry long consequences, for better or worse.`,
       });
     } else if (isNextClimax) {
       alerts.push({
         id: "climax-next",
         severity: "info",
         title: `Age ${nextAge} — Climacteric Year Approaching`,
-        message: `Your next birthday initiates a climacteric year governed by your Psychic number ${psychicNum} (${cheiro.planet}). Prepare the ground now — significant life chapters open and close in these pivotal cycles. Align your foundations before the window opens. Your ${cheiro.luckyDays.primary.join(" and ")} power days will be especially potent that year.`,
+        message: `The next birthday begins a climacteric year for Psychic number ${psychicNum} (${cheiro.planet}). In Cheiro's system these are turning points: significant chapters open and close in them.`,
       });
     }
-    // ── 5. Strong Cheiro period ─────────────────────────────────────────────
+    // ── 5. Cheiro strong period ─────────────────────────────────────────────
     const activePeriod = isInStrongPeriod(psychicNum, todayMonth, todayDate);
     if (activePeriod) {
-      const colorHint = cheiro.luckyColors
-        ? `Amplify your magnetism with your colours: ${cheiro.luckyColors.split(".")[0].replace(/^All shades of /i, "")}.`
-        : "";
       alerts.push({
         id: "strong-period",
-        severity: "opportunity",
-        title: `You Are in Your Power Period — ${activePeriod.label}`,
-        message: `The cosmos is currently aligned with your Psychic number ${psychicNum} (${cheiro.planet}). This is one of your strongest zodiacal windows of the entire year — your natural magnetism, fortune, and influence are heightened. Push forward on important plans. ${colorHint}`,
-      });
-    }
-    // ── 6. Lucky day & date alignment ──────────────────────────────────────
-    const isLuckyDay = cheiro.luckyDays.primary.includes(todayDay);
-    const todayReduced = reducePsychic(todayDate);
-    const isLuckyDate = climReducers.includes(todayReduced);
-    if (isLuckyDay && isLuckyDate) {
-      alerts.push({
-        id: "double-power",
-        severity: "opportunity",
-        title: `Double Power Day — Act Now`,
-        message: `Today is both a lucky day (${todayDay}) and a lucky date (${ordinal(todayDate)}) for your Psychic number ${psychicNum} (${cheiro.planet}). Carry out the most important plans of your life on days when both the day and date vibrate in harmony with your number. This is a rare and amplified window of fortune.`,
-      });
-    } else if (isLuckyDay) {
-      alerts.push({
-        id: "lucky-day",
         severity: "info",
-        title: `Today Is a Favourable Day — ${todayDay}`,
-        message: `${todayDay} is one of the most fortunate days of the week for your Psychic number ${psychicNum} (${cheiro.planet}). Act on meaningful plans and important decisions today with confidence. ${cheiro.luckyJewels ? `Wear your lucky jewel for added force: ${cheiro.luckyJewels.split(".")[0]}.` : ""}`,
+        title: `Cheiro Strong Period — ${activePeriod.label}`,
+        message: `This is the zodiacal window Cheiro links to Psychic number ${psychicNum} (${cheiro.planet}). It marks a period of emphasis for the number's themes, not a promise of favour.`,
       });
     }
-    // ── 7. Upcoming power dates this month ─────────────────────────────────
-    const allLuckyDates: number[] = [];
-    for (let d = 1; d <= 31; d++) {
-      if (climReducers.includes(reducePsychic(d))) allLuckyDates.push(d);
+  }
+  // ── 6. Historical base rate (replaces the old Lucky / Favourable badges) ──
+  const pyRate = personalYearBaseRate(py, kind);
+  const pyNote = noPrecedentNote(kind);
+  if (pyRate && pyRate.n > 0) {
+    alerts.push({
+      id: "base-rate",
+      severity: "info",
+      title: `History of Personal Year ${pyRate.number} — n = ${pyRate.n}`,
+      message: pyRate.summary,
+    });
+  } else if (pyNote) {
+    alerts.push({
+      id: "base-rate",
+      severity: "info",
+      title: "No National Precedents Yet",
+      message: pyNote,
+    });
+  }
+  // ── 7. The number's dates left this month ─────────────────────────────────
+  if (cheiro) {
+    const climReducers = CLIMACTERIC_REDUCERS[psychicNum] || [psychicNum];
+    const monthDays = new Date(today.getFullYear(), todayMonth, 0).getDate();
+    const upcomingDates: number[] = [];
+    for (let d = todayDate + 2; d <= monthDays && upcomingDates.length < 4; d++) {
+      if (climReducers.includes(reducePsychic(d))) upcomingDates.push(d);
     }
-    const upcomingDates = allLuckyDates
-      .filter((d) => d > todayDate + 1)
-      .slice(0, 4);
     if (upcomingDates.length > 0) {
       const dateList = upcomingDates.map(ordinal).join(", ");
       alerts.push({
-        id: "lucky-dates",
+        id: "number-dates",
         severity: "info",
-        title: `Power Dates This Month`,
-        message: `Your most important upcoming dates this month are the ${dateList}. Channel key efforts — signings, meetings, launches, and major decisions — onto dates that vibrate with your Psychic number ${psychicNum} (${cheiro.planet}). Especially potent when these fall on your lucky day${cheiro.luckyDays.primary.length > 1 ? "s" : ""}: ${cheiro.luckyDays.primary.join(" or ")}.`,
+        title: `Your Number's Dates This Month`,
+        message: `Dates still ahead this month that reduce to Psychic number ${psychicNum} (${cheiro.planet}): the ${dateList}. In Cheiro's tradition they resonate with the number; that is a symbolic correspondence, not a forecast of good fortune.`,
       });
     }
   }
@@ -1332,6 +1324,8 @@ function NewAstroSignDetails({
   signData: AstroInsightOutput["signData"];
 }) {
   const [openLayer, setOpenLayer] = React.useState<number | null>(1);
+  // Nations and clubs get no romance or domestic advice.
+  const entity = isEntityKind(React.useContext(SubjectContext));
   const animalName = sign.split("/")[1]?.trim();
   const animalEmoji = ZOO[animalName]?.e || "";
   const toggle = (num: number) => setOpenLayer(openLayer === num ? null : num);
@@ -1358,6 +1352,8 @@ function NewAstroSignDetails({
             onToggle={() => toggle(1)}
           />
         </StudyScope>
+        {!entity && (
+        <>
         <StudyScope field="na.love" variant={sign}>
           <NewAstroLayer
             layerNum={2}
@@ -1380,6 +1376,8 @@ function NewAstroSignDetails({
             onToggle={() => toggle(3)}
           />
         </StudyScope>
+        </>
+        )}
         <StudyScope field="na.social" variant={sign}>
           <NewAstroLayer
             layerNum={4}
@@ -1804,6 +1802,7 @@ function TodayCompassInline({
     () => generateNotificationBatch(birthDay, birthMonth, birthYear, 14),
     [birthDay, birthMonth, birthYear],
   );
+  const isEntity = isEntityKind(React.useContext(SubjectContext));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
       <div
@@ -1817,12 +1816,11 @@ function TodayCompassInline({
           { label: "Personal Day", value: today.personalDay },
           { label: "Universal Day", value: today.universalDay },
           {
-            label: "Power",
-            value: today.isPowerWindow
-              ? "YES"
-              : today.isLuckyDay || today.isLuckyDate
-                ? "OPEN"
-                : "—",
+            // Historical base rate for this Personal Day (replaces the old "Power" badge).
+            label: "Crisis rate (history)",
+            value: !isEntity && today.historicalBaseRate?.n
+              ? `${today.historicalBaseRate.percent.crisis}%`
+              : "—",
           },
         ].map(({ label, value }) => (
           <div
@@ -1870,6 +1868,18 @@ function TodayCompassInline({
         <br />
         {today.shortNarrative}
       </p>
+      {(() => {
+        const history = isEntity
+          ? noPrecedentNote("nation")
+          : today.historicalBaseRate?.n
+            ? today.historicalBaseRate.summary
+            : null;
+        return history ? (
+          <p style={{ margin: 0, fontSize: "0.72rem", lineHeight: 1.55, color: "rgba(203,213,225,0.7)" }}>
+            {history}
+          </p>
+        ) : null;
+      })()}
       {today.notificationAlert && (
         <div
           style={{
@@ -1958,7 +1968,9 @@ export function ResultsDisplay({
   // The Focus Date (today by default): every date-based reading below follows it.
   const focusKey = useFocusKey();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const alerts = React.useMemo(() => generateAlerts(numerology), [numerology, focusKey]);
+  // Person, nation or club: entities get no gemstones, colours or personal advice.
+  const subjectKind = React.useMemo(() => subjectKindOf(insight.name), [insight.name]);
+  const alerts = React.useMemo(() => generateAlerts(numerology, subjectKind), [numerology, subjectKind, focusKey]);
   const synthesis = useSynthesis(insight, numerology);
   React.useEffect(() => {
     // Switching tabs replaces the text being read, so stop the reader.
@@ -2018,7 +2030,7 @@ export function ResultsDisplay({
     return `Born ${birthDay}${getOrdinalSuffix(birthDay)} ${months[month - 1]} ${year}`;
   };
   return (
-    <>
+    <SubjectContext.Provider value={subjectKind}>
       <AnimatePresence>
         {showReveal && (
           <ConstellationReveal onDone={() => setShowReveal(false)} />
@@ -2147,7 +2159,9 @@ export function ResultsDisplay({
                     <div data-study-anchor="num.precedent">
                     <CollapsibleSection
                       title="Precedent Ledger"
-                      subtitle={`How this year's historical precedents actually turned out — ${synthesis.personalYearAnalysis.dualEssence.precedentLedger.pairLabel}`}
+                      subtitle={synthesis.personalYearAnalysis.dualEssence.precedentLedger.note
+                        ? "No national precedents in the library yet"
+                        : `How this year's historical precedents actually turned out — ${synthesis.personalYearAnalysis.dualEssence.precedentLedger.pairLabel}`}
                       icon={<History size={16} />}
                     >
                       <StudyBlock field="num.precedent">
@@ -2222,6 +2236,6 @@ export function ResultsDisplay({
         insight={insight}
         numerology={numerology}
       />
-    </>
+    </SubjectContext.Provider>
   );
 }

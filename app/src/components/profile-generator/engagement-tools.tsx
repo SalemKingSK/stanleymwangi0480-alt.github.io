@@ -1,3 +1,4 @@
+import { subjectKindOf, isEntityKind } from "@/lib/entity";
 import { studyAttrs } from "@/lib/curriculum/study-scope";
 import * as React from "react";
 import {
@@ -357,7 +358,7 @@ export function buildTodayTimingGuidance(
     johariToday,
     ageSignal,
     yearSignal,
-    summary: `Cheiro emphasizes ${cheiro?.planet || johariPsychic.planet} lucky days/dates and strong periods; Johari adds planetary friendship, neutral and growth-tension timing. Today is a ${johariToday}. ${ageSignal} ${yearSignal}`,
+    summary: `Cheiro links ${cheiro?.planet || johariPsychic.planet} to particular weekdays, dates and strong periods (symbolic correspondences, not luck); Johari adds planetary friendship, neutral and growth-tension timing. Today is a ${johariToday}. ${ageSignal} ${yearSignal}`,
   };
 }
 function sameOrHarmonious(a: number, b: number): number {
@@ -581,13 +582,11 @@ export function TodaySurface({
           <MiniStat label="Personal Day" value={today.personalDay} />
           <MiniStat label="Universal Day" value={today.universalDay} />
           <MiniStat
-            label="Power"
+            label="Crisis rate (history)"
             value={
-              today.isPowerWindow
-                ? "YES"
-                : today.isLuckyDay || today.isLuckyDate
-                  ? "OPEN"
-                  : "—"
+              !isEntityKind(subjectKindOf(primarySoul.name)) && today.historicalBaseRate?.n
+                ? `${today.historicalBaseRate.percent.crisis}%`
+                : "—"
             }
           />
         </div>

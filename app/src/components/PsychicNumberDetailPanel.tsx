@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cheiroPsychicNumbers } from "@/lib/numerology/cheiro-psychic-numbers";
 import { resolveMonthData } from "@/lib/numerology/monthly-profiles";
 import { AccordionContentWithPlayer } from "./profile-generator/accordion-content-with-player";
+import { useIsEntity } from "@/lib/entity";
 import { BookText, Sparkles, Gem, Calendar, Moon, Sun, ScrollText, Magnet, Zap } from "lucide-react";
 
 interface PsychicNumberDetailPanelProps {
@@ -27,6 +28,8 @@ export default function PsychicNumberDetailPanel({
   birthMonth
 }: PsychicNumberDetailPanelProps) {
   const [openLayer, setOpenLayer] = useState<number | null>(1);
+  // Nations and clubs: no colours, jewels, health or attraction advice.
+  const entity = useIsEntity();
 
   const cheiroData = cheiroPsychicNumbers[number];
   const monthlyData = resolveMonthData(birthMonth, number);
@@ -179,6 +182,7 @@ export default function PsychicNumberDetailPanel({
                       </div>
                     </div>
 
+                    {!entity && (
                     <div className="p-4 rounded-xl bg-rose-950/10 border border-rose-500/20">
                       <div className="flex items-center gap-2 mb-2">
                         <Zap className="h-3.5 w-3.5 text-rose-400" />
@@ -188,6 +192,7 @@ export default function PsychicNumberDetailPanel({
                         <AccordionContentWithPlayer text={monthlyData.healthCautions} study={{ field: "num.psyche-month", variant: K.psycheMonth(number, birthMonth), part: "health" }} />
                       </div>
                     </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -233,6 +238,7 @@ export default function PsychicNumberDetailPanel({
                   </div>
                 </div>
 
+                {!entity && (
                 <div className="grid grid-cols-2 gap-3">
                    <div className="p-4 rounded-xl bg-purple-950/10 border border-purple-500/20">
                       <div className="flex items-center gap-2 mb-2">
@@ -253,6 +259,7 @@ export default function PsychicNumberDetailPanel({
                       </div>
                    </div>
                 </div>
+                )}
 
                 <div className="p-4 rounded-xl bg-indigo-950/10 border border-indigo-500/20">
                    <div className="flex items-center gap-2 mb-2">
@@ -264,6 +271,7 @@ export default function PsychicNumberDetailPanel({
                    </div>
                 </div>
 
+                {!entity && (
                 <div className="p-4 rounded-xl bg-rose-950/10 border border-rose-500/20">
                    <div className="flex items-center gap-2 mb-2">
                       <Magnet className="h-3.5 w-3.5 text-rose-400" />
@@ -273,6 +281,7 @@ export default function PsychicNumberDetailPanel({
                        <AccordionContentWithPlayer text={monthlyData.magneticAttraction} study={{ field: "num.psyche-month", variant: K.psycheMonth(number, birthMonth), part: "magnetic" }} />
                    </div>
                 </div>
+                )}
               </div>
             </motion.div>
           )}

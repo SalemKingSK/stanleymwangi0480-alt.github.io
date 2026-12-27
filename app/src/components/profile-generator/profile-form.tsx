@@ -88,6 +88,7 @@ export function ProfileForm({
       const q = searchQuery.toLowerCase();
       const matched = famousBirthdays.filter(p =>
         p.name.toLowerCase().includes(q) ||
+        (p.aliases && p.aliases.some(a => a.toLowerCase().includes(q))) ||
         (p.tags && p.tags.some(t => t.toLowerCase().includes(q)))
       );
       // Rank: exact name match first, then name-contains, then tag-only matches

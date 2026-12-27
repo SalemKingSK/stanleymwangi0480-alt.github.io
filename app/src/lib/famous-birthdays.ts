@@ -9,7 +9,7 @@ export interface FamousPerson {
   aliases?: string[];
 }
 
-export const famousBirthdays: FamousPerson[] = [
+const vaultRecords: FamousPerson[] = [
   // --- Global Leaders & Influencers ---
   // Africa
   { name: 'Abiy Ahmed', day: 15, month: 8, year: 1976, gender: 'male', tags: ['Ethiopia', 'Prime Minister', 'Heads of State', 'Africa'] },
@@ -1126,7 +1126,6 @@ export const famousBirthdays: FamousPerson[] = [
   { name: 'Shaka Zulu', day: 1, month: 1, year: 1787, gender: 'male', tags: ['Historical Figure', 'Military', 'Zulu Kingdom', 'South Africa'] },
   { name: 'Cecil Rhodes', day: 5, month: 7, year: 1853, gender: 'male', tags: ['Historical Figure', 'Politics', 'Colonialism', 'England', 'South Africa'] },
   { name: 'Kwame Nkrumah', day: 21, month: 9, year: 1909, gender: 'male', tags: ['Historical Figure', 'Politics', 'Independence', 'Ghana'] },
-  { name: 'Jomo Kenyatta', day: 20, month: 10, year: 1897, gender: 'male', tags: ['Historical Figure', 'Politics', 'Kenya'] },
   { name: 'Haile Selassie', day: 23, month: 7, year: 1892, gender: 'male', tags: ['Historical Figure', 'Politics', 'Ethiopia'] },
   { name: 'Patrice Lumumba', day: 2, month: 7, year: 1925, gender: 'male', tags: ['Historical Figure', 'Politics', 'Congo', 'DRC'] },
   { name: 'Julius Nyerere', day: 13, month: 4, year: 1922, gender: 'male', tags: ['Historical Figure', 'Politics', 'Tanzania'] },
@@ -1475,7 +1474,7 @@ export const famousBirthdays: FamousPerson[] = [
   // ============================================================
 
   // ─── Kenyan Leaders (Historical) ─────────────────────────────────────────
-  { name: 'Jomo Kenyatta', day: 20, month: 10, year: 1897, gender: 'male', tags: ['Kenya', 'Heads of State', 'Historical Figure', 'Africa'] },
+  { name: 'Jomo Kenyatta', day: 20, month: 10, year: 1897, gender: 'male', tags: ['Kenya', 'Heads of State', 'Historical Figure', 'Politics', 'Africa'] },
   { name: 'Daniel arap Moi', day: 2, month: 9, year: 1924, gender: 'male', tags: ['Kenya', 'Heads of State', 'Historical Figure', 'Africa'] },
   { name: 'Mwai Kibaki', day: 15, month: 11, year: 1931, gender: 'male', tags: ['Kenya', 'Heads of State', 'Historical Figure', 'Africa'] },
   { name: 'Uhuru Kenyatta', day: 26, month: 10, year: 1961, gender: 'male', tags: ['Kenya', 'Heads of State', 'Africa'] },
@@ -1516,8 +1515,7 @@ export const famousBirthdays: FamousPerson[] = [
   { name: 'Gedion Kahora', day: 7, month: 7, year: 2001, gender: 'male', tags: ['Personal Archive', 'Family & Friends', 'Kenya'] },
   { name: 'Esther Ndunge', day: 12, month: 10, year: 1997, gender: 'female', tags: ['Personal Archive', 'Family & Friends', 'Kenya'] },
   { name: 'Thumbi', day: 20, month: 6, year: 2000, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
-  { name: 'Tetesia Wairimu', day: 15, month: 11, year: 1957, gender: 'female', tags: ['Personal Archive', 'Family & Friends', 'Kenya'] },
-  { name: 'Teresia Wairimu', day: 15, month: 11, year: 1957, gender: 'female', tags: ['Personal Archive', 'Family & Friends', 'Kenya'] },
+  { name: 'Teresia Wairimu', day: 15, month: 11, year: 1957, gender: 'female', tags: ['Personal Archive', 'Family & Friends', 'Kenya'], aliases: ['Tetesia Wairimu'] },
   { name: 'Viki Desh', day: 27, month: 5, year: 2013, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Desh Kiragu', day: 10, month: 5, year: 2014, gender: 'male', tags: ['Personal Archive', 'Family & Friends', 'Kenya'] },
   { name: 'John Mwangi Kiragu', day: 1, month: 1, year: 2005, gender: 'male', tags: ['Personal Archive', 'Family & Friends', 'Kenya'] },
@@ -1528,14 +1526,12 @@ export const famousBirthdays: FamousPerson[] = [
   { name: 'Gary Grinberg', day: 7, month: 1, year: 1978, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Masai Stage', day: 10, month: 3, year: 1994, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Masai Stage 2', day: 10, month: 7, year: 1997, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
-  { name: 'Oburu Odinga', day: 15, month: 10, year: 1943, gender: 'male', tags: ['Kenya', 'Politics', 'Africa'] },
   { name: 'Hope Kwekwe', day: 12, month: 11, year: 1990, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Mum Properbility 1', day: 1, month: 12, year: 1948, gender: 'female', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Mum Properbility 2', day: 8, month: 12, year: 1948, gender: 'female', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Mum Properbility 3', day: 15, month: 12, year: 1948, gender: 'female', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Mum Properbility 4', day: 22, month: 12, year: 1948, gender: 'female', tags: ['Personal Archive', 'Family & Friends'] },
   { name: 'Fuel Strike', day: 18, month: 5, year: 2026, gender: 'male', tags: ['Personal Archive', 'Family & Friends'] },
-  { name: 'Mojtaba Khamenei', day: 8, month: 9, year: 1969, gender: 'male', tags: ['Iran', 'Politics', 'Asia'] },
 
   // ============================================================
   // GEOGRAPHIC ENTITIES — FOUNDING / INCEPTION DATES
@@ -1990,8 +1986,7 @@ export const famousBirthdays: FamousPerson[] = [
   { name: 'Panionios', day: 3, month: 2, year: 1908, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Panionios F.C.'] },
   { name: 'Lecce', day: 17, month: 3, year: 1908, gender: 'male', tags: ['Football Club', 'Italy', 'Entity'], aliases: ['US Lecce'] },
   { name: 'Anderlecht', day: 27, month: 5, year: 1908, gender: 'male', tags: ['Football Club', 'Belgium', 'Entity'], aliases: ['Anderlecht football club'] },
-  { name: 'Feyenoord', day: 19, month: 7, year: 1908, gender: 'male', tags: ['Football Club', 'Netherlands', 'Entity'] },
-  { name: 'Feijenoord', day: 19, month: 7, year: 1908, gender: 'male', tags: ['Football Club', 'Netherlands', 'Entity'] },
+  { name: 'Feyenoord', day: 19, month: 7, year: 1908, gender: 'male', tags: ['Football Club', 'Netherlands', 'Entity'], aliases: ['Feijenoord'] },
   { name: 'Huddersfield', day: 15, month: 8, year: 1908, gender: 'male', tags: ['Football Club', 'England', 'Entity'], aliases: ['Huddersfield Town'] },
   { name: 'Iraklis', day: 12, month: 12, year: 1908, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'] },
   { name: 'DWS Amsterdam', day: 22, month: 3, year: 1909, gender: 'male', tags: ['Football Club', 'Netherlands', 'Entity'] },
@@ -2066,10 +2061,8 @@ export const famousBirthdays: FamousPerson[] = [
   { name: 'Rizespor', day: 19, month: 5, year: 1953, gender: 'male', tags: ['Football Club', 'Turkey', 'Entity'], aliases: ['Çaykur Rizespor'] },
   { name: 'Apollon', day: 14, month: 4, year: 1954, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Apollon Limassol', 'Apollon Limassol FC'] },
   { name: 'Paniliakos', day: 17, month: 1, year: 1958, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Paniliakos F.C.'] },
-  { name: 'Veria', day: 5, month: 7, year: 1960, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Veria F.C.'] },
-  { name: 'Veroia', day: 5, month: 7, year: 1960, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['AS Veroia'] },
-  { name: 'Levadeiakos', day: 20, month: 7, year: 1961, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'] },
-  { name: 'Levadiakos', day: 20, month: 7, year: 1961, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'] },
+  { name: 'Veria', day: 5, month: 7, year: 1960, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Veroia', 'AS Veroia', 'Veria F.C.'] },
+  { name: 'Levadiakos', day: 20, month: 7, year: 1961, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Levadeiakos'] },
   { name: 'Bursaspor', day: 1, month: 6, year: 1963, gender: 'male', tags: ['Football Club', 'Turkey', 'Entity'] },
   { name: 'Trikala', day: 16, month: 7, year: 1963, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['Trikala F.C.'] },
   { name: 'Larisa', day: 17, month: 5, year: 1964, gender: 'male', tags: ['Football Club', 'Greece', 'Entity'], aliases: ['FC Larisa'] },
@@ -2250,3 +2243,28 @@ export const famousBirthdays: FamousPerson[] = [
   { name: 'Australian Capital Territory', day: 1, month: 1, year: 1911, gender: 'male', tags: ['Australian Territory', 'Oceania', 'Entity'] },
   { name: 'Northern Territory (Australia)', day: 1, month: 1, year: 1911, gender: 'male', tags: ['Australian Territory', 'Oceania', 'Entity'] },
 ];
+
+const vaultKey = (p: Pick<FamousPerson, "name" | "day" | "month" | "year">) =>
+  `${p.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "")}|${p.day}|${p.month}|${p.year}`;
+
+/**
+ * One record per person or entity: the canonical key is the normalised name
+ * plus the birth (founding) date. A repeated record is folded into the first,
+ * keeping every tag and alias, so search never shows the same entry twice.
+ */
+export function dedupeVault(records: FamousPerson[]): FamousPerson[] {
+  const byKey = new Map<string, FamousPerson>();
+  for (const r of records) {
+    const k = vaultKey(r);
+    const seen = byKey.get(k);
+    if (!seen) {
+      byKey.set(k, { ...r, tags: [...r.tags], ...(r.aliases ? { aliases: [...r.aliases] } : {}) });
+      continue;
+    }
+    for (const t of r.tags) if (!seen.tags.includes(t)) seen.tags.push(t);
+    if (r.aliases?.length) seen.aliases = [...new Set([...(seen.aliases ?? []), ...r.aliases])];
+  }
+  return [...byKey.values()];
+}
+
+export const famousBirthdays: FamousPerson[] = dedupeVault(vaultRecords);

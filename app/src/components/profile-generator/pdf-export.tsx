@@ -1,3 +1,5 @@
+import { subjectKindOf, isEntityKind } from "@/lib/entity";
+import { noPrecedentNote } from "@/lib/numerology/historical-base-rates";
 import React, { useState } from "react";
 import { jsPDF } from "jspdf";
 import type { AstroInsightOutput, NumerologyData } from "./types";
@@ -34,6 +36,9 @@ export async function generatePdf(
   insight: AstroInsightOutput,
   numerology: NumerologyData,
 ) {
+  // Nations and clubs: no colours, jewels, health or relationship advice.
+  const subjectKind = subjectKindOf(insight.name);
+  const entity = isEntityKind(subjectKind);
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
@@ -513,8 +518,10 @@ export async function generatePdf(
     sectionHeader("Layer 2 — The Chronicler's View");
     kv("Ruling Planet", cheiroData.planet);
     kv("Birth Dates", cheiroData.birthDates.join(", "));
-    kv("Lucky Colors", cheiroData.luckyColors);
-    kv("Lucky Jewels", cheiroData.luckyJewels);
+    if (!entity) {
+      kv("Lucky Colors", cheiroData.luckyColors);
+      kv("Lucky Jewels", cheiroData.luckyJewels);
+    }
     kv("Compatible Nos.", cheiroData.compatibleNumbers.join(", "));
     gap(3);
     subSection("Strong Periods", TEAL);
@@ -547,21 +554,27 @@ export async function generatePdf(
   subSection("Financial Outlook", EMERALD);
   wrap(monthlyData.financialOutlook, margin + 2, contentW - 4, 7.8, SILVER);
   gap(3);
-  subSection("Health Cautions", ROSE);
-  wrap(monthlyData.healthCautions, margin + 2, contentW - 4, 7.8, SILVER);
+  if (!entity) {
+    subSection("Health Cautions", ROSE);
+    wrap(monthlyData.healthCautions, margin + 2, contentW - 4, 7.8, SILVER);
+  }
   gap(6);
   sectionHeader("Layer 4 — Celestial Alignments");
   subSection("Important Numbers & Dates", VIOLET);
   wrap(monthlyData.luckyNumbers, margin + 2, contentW - 4, 7.8, SILVER);
   gap(3);
-  kv("Colors", monthlyData.colors);
-  kv("Jewels", monthlyData.jewels);
+  if (!entity) {
+    kv("Colors", monthlyData.colors);
+    kv("Jewels", monthlyData.jewels);
+  }
   gap(2);
   subSection("Climacteric Years", SILVER_DIM);
   wrap(monthlyData.climactericYears, margin + 2, contentW - 4, 7.8, SILVER);
   gap(3);
-  subSection("Magnetic Attraction", ROSE);
-  wrap(monthlyData.magneticAttraction, margin + 2, contentW - 4, 7.8, SILVER);
+  if (!entity) {
+    subSection("Magnetic Attraction", ROSE);
+    wrap(monthlyData.magneticAttraction, margin + 2, contentW - 4, 7.8, SILVER);
+  }
   // ═══════════════════════════════════════════════════════════════════════════
   // CHAPTER III — DESTINY, COMPOUND & KARMIC FATE
   // ═══════════════════════════════════════════════════════════════════════════
@@ -658,12 +671,14 @@ export async function generatePdf(
     kv("Group", kua.group || "—");
     kv("Trigram", kua.trigram || "—");
     kv("Season", kua.season || "—");
-    kv(
-      "Colors",
-      Array.isArray(kua.lucky_colours)
-        ? kua.lucky_colours.join(", ")
-        : kua.colors || "—",
-    );
+    if (!entity) {
+      kv(
+        "Colors",
+        Array.isArray(kua.lucky_colours)
+          ? kua.lucky_colours.join(", ")
+          : kua.colors || "—",
+      );
+    }
     gap(5);
     if (kua.directions && Object.keys(kua.directions).length > 0) {
       sectionHeader("Power Directions");
@@ -711,7 +726,7 @@ export async function generatePdf(
     wrap(insight.signData.description, margin + 2, contentW - 4, 8, SILVER);
     gap(4);
   }
-  if (insight.signData?.love) {
+  if (insight.signData?.love && !entity) {
     subSection("Love & Relationships", ROSE);
     wrap(insight.signData.love, margin + 2, contentW - 4, 7.8, SILVER);
     gap(4);
@@ -1200,12 +1215,14 @@ export async function generatePdf(
   kv("Date", todayExportForecast.date);
   kv("Personal Day", String(todayExportForecast.personalDay));
   kv("Universal Day", String(todayExportForecast.universalDay));
-  kv("Lucky Day", todayExportForecast.isLuckyDay ? "Yes" : "No");
-  kv("Lucky Date", todayExportForecast.isLuckyDate ? "Yes" : "No");
-  kv("Power Window", todayExportForecast.isPowerWindow ? "Yes" : "No");
+  kv("Tread Softly", todayExportForecast.avoidMajorDecisions ? "Yes — review before committing" : "No");
+  const todayHistory = entity
+    ? noPrecedentNote(subjectKind)
+    : todayExportForecast.historicalBaseRate?.summary ?? null;
   wrap(
     `${todayExportForecast.focus}
-${todayExportForecast.shortNarrative}${
+${todayExportForecast.shortNarrative}${todayHistory ? `
+History: ${todayHistory}` : ""}${
       todayExportForecast.notificationAlert
         ? `
 Alert: ${todayExportForecast.notificationAlert}`

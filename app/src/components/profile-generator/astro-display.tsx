@@ -1,4 +1,5 @@
 
+import { useIsEntity } from "@/lib/entity";
 import * as React from 'react';
 import { BookOpen, Leaf, Users, Forward, Baby, Clock, Moon, Sun, Star, Heart, Orbit } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -76,6 +77,8 @@ export function AstroDisplay({ insight }: { insight: AstroInsightOutput }) {
   const animalEmoji = ZOO[sign]?.e || '';
 
   const toggle = (id: string) => setOpenLayer(openLayer === id ? null : id);
+  // Nations and clubs: no love or relationship reading.
+  const entity = useIsEntity();
   const books = useHandbook();
   const book = books.book;
   const ch = book?.chapters[sign as HbAnimal];
@@ -174,7 +177,7 @@ export function AstroDisplay({ insight }: { insight: AstroInsightOutput }) {
       ),
     });
   }
-  if (zc) {
+  if (zc && !entity) {
     layers.push({ id: "zg-love", title: "Love & Career", color: "#e06a8c", icon: <Heart className="h-4 w-4" />, studyOpen: "astro.zg.love", content: <ZgLoveCareer ch={zc} sign={sign} /> });
   }
   if (ch) {

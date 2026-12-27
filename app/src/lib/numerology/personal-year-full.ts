@@ -6,6 +6,7 @@
  *
  * ALL TEXT IS VERBATIM.
  */
+import type { SubjectKind } from '@/lib/entity';
 import {
   lookupCompound,
   type ChaldeanPYNCompound,
@@ -277,6 +278,7 @@ export function getPersonalYearAnalysis(
   birthMonth: number,
   birthYear?: number,
   targetYear: number = appNow().getFullYear(),
+  opts: { subjectKind?: SubjectKind } = {},
 ): PersonalYearResult {
   const y = targetYear;
   const yearDigitSum = digitSumOnce(y); // e.g. 2024 -> 2+0+2+4 = 8 (single pass over the year's own digits — this isn't "pre-reducing a component," it's just how a 4-digit year is turned into a number to add in the first place)
@@ -313,6 +315,7 @@ export function getPersonalYearAnalysis(
       `\n\n---\nSingle-Digit Interpretation (${pyClassic}):\n${baseClassic.interpretation}`
     : baseClassic.interpretation;
   const dualEssence = buildPersonalYearDualEssenceSynthesis({
+    subjectKind: opts.subjectKind,
     birthDay,
     birthMonth,
     birthYear,

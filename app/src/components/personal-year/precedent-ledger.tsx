@@ -49,6 +49,25 @@ export function PrecedentLedger({ ledger }: { ledger: PrecedentLedgerData }) {
   const total = ORDER.reduce((t, k) => t + ledger.outcomeCounts[k], 0);
   const { baseRate } = ledger;
 
+  if (ledger.note) {
+    return (
+      <div
+        role="note"
+        style={{
+          padding: "0.75rem 0.85rem",
+          borderRadius: "0.8rem",
+          background: "rgba(148,163,184,0.08)",
+          border: "1px solid rgba(148,163,184,0.25)",
+          fontSize: "0.74rem",
+          lineHeight: 1.5,
+          color: "rgba(226,232,240,0.88)",
+        }}
+      >
+        {ledger.note}
+      </div>
+    );
+  }
+
   return (
     <div style={{ display: "grid", gap: "0.85rem" }}>
       <div

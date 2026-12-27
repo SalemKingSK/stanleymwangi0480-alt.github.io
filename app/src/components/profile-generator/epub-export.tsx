@@ -1,3 +1,5 @@
+import { subjectKindOf, isEntityKind } from "@/lib/entity";
+import { noPrecedentNote } from "@/lib/numerology/historical-base-rates";
 import React, { useState } from "react";
 import JSZip from "jszip";
 import type { AstroInsightOutput, NumerologyData } from "./types";
@@ -24,6 +26,8 @@ import { resolveMonthData } from "@/lib/numerology/monthly-profiles";
 import { calculateDynamicPotentials } from "@/lib/numerology/dynamic-engine";
 import { generateDailyForecast } from "@/lib/temporal-prediction-engine-v2";
 import { buildTodayTimingGuidance } from "./engagement-tools";
+/** Nations and clubs get no colours, jewels, health or relationship advice. */
+const isEntityName = (name: string) => isEntityKind(subjectKindOf(name));
 interface EpubExportButtonProps {
   insight: AstroInsightOutput;
   numerology: NumerologyData;
@@ -354,15 +358,15 @@ function buildChapter1(
     const parts: string[] = [];
     if (py === 4)
       parts.push(
-        `<div class="alert warning"><strong>Personal Year 4 — Foundation Cycle:</strong> Consolidation year. Demands patience, structural work, and foundation-laying. Avoid impulsive expansion.</div>`,
+        `<div class="alert warning"><strong>Personal Year 4 — Structures Under Load:</strong> Historically a year when structures are tested: they consolidate or show their cracks. Expect scrutiny of anything built in haste.</div>`,
       );
     if (py === 7)
       parts.push(
-        `<div class="alert warning"><strong>Personal Year 7 — Retreat &amp; Sacrifice:</strong> An inward spiritual year. Avoid major financial or relational decisions.</div>`,
+        `<div class="alert warning"><strong>Personal Year 7 — Scrutiny &amp; Internal Reckoning:</strong> Historically a year of strain, investigation and internal reckoning, when hidden faults surface; it also rewards research and mastery. Verify before committing.</div>`,
       );
     if (py === 9)
       parts.push(
-        `<div class="alert"><strong>Personal Year 9 — Great Completion:</strong> Endings, release, and culmination. Radical release clears the path.</div>`,
+        `<div class="alert"><strong>Personal Year 9 — Closure &amp; Finality:</strong> Historically a year of endings, ruptures and final verdicts, chosen or imposed, and of completed work. Plan for what ends.</div>`,
       );
     return parts.join("\n");
   })();
@@ -396,7 +400,7 @@ function buildChapter2(
       ["Element", insight.element ?? "—"],
     ]),
     sd?.description ? `<h3>Character Description</h3>${p(sd.description)}` : "",
-    sd?.love ? `<h3>Love &amp; Relationships</h3>${p(sd.love)}` : "",
+    sd?.love && !isEntityName(insight.name) ? `<h3>Love &amp; Relationships</h3>${p(sd.love)}` : "",
     sd?.profession ? `<h3>Career &amp; Profession</h3>${p(sd.profession)}` : "",
     sd?.homeAndFamily ? `<h3>Home &amp; Family</h3>${p(sd.homeAndFamily)}` : "",
     sd?.compatibilities
@@ -501,12 +505,12 @@ function buildChapter2(
             ["Group", kua.group ?? "—"],
             ["Trigram", kua.trigram ?? "—"],
             ["Season", kua.season ?? "—"],
-            [
+            ...(isEntityName(insight.name) ? [] : [[
               "Lucky Colours",
               Array.isArray(kua.lucky_colours)
                 ? kua.lucky_colours.join(", ")
                 : (kua.colors ?? "—"),
-            ],
+            ] as [string, string]]),
           ]),
           kua.directions && Object.keys(kua.directions).length > 0
             ? `<h3>Power Directions</h3><table class="score"><tr><th>Direction</th><th>Meaning</th></tr>${Object.entries(
@@ -622,8 +626,10 @@ function buildChapter3(
           kvTable([
             ["Ruling Planet", cheiroData.planet],
             ["Birth Dates", cheiroData.birthDates.join(", ")],
-            ["Lucky Colours", cheiroData.luckyColors],
-            ["Lucky Jewels", cheiroData.luckyJewels],
+            ...(isEntityName(insight.name) ? [] : [
+              ["Lucky Colours", cheiroData.luckyColors],
+              ["Lucky Jewels", cheiroData.luckyJewels],
+            ] as [string, string][]),
             ["Compatible Numbers", cheiroData.compatibleNumbers.join(", ")],
           ]),
           `<h3>Strong Periods</h3><ul>${cheiroData.strongPeriods.map((sp) => `<li>${esc(sp)}</li>`).join("")}</ul>`,
@@ -641,7 +647,7 @@ function buildChapter3(
           `<h3>General Influence</h3>${p(monthlyData.generalInfluence)}`,
           `<h3>Monthly Character</h3>${p(monthlyData.monthlyCharacter)}`,
           `<h3>Financial Outlook</h3>${p(monthlyData.financialOutlook)}`,
-          `<h3>Health Cautions</h3>${p(monthlyData.healthCautions)}`,
+          isEntityName(insight.name) ? "" : `<h3>Health Cautions</h3>${p(monthlyData.healthCautions)}`,
         ].join(""),
       )
     : "";
@@ -651,12 +657,12 @@ function buildChapter3(
         "Layer 4 — Celestial Alignments",
         [
           `<h3>Important Numbers &amp; Dates</h3>${p(monthlyData.luckyNumbers)}`,
-          kvTable([
+          isEntityName(insight.name) ? "" : kvTable([
             ["Lucky Colours", monthlyData.colors],
             ["Lucky Jewels", monthlyData.jewels],
           ]),
           `<h3>Climacteric Years</h3>${p(monthlyData.climactericYears)}`,
-          `<h3>Magnetic Attraction</h3>${p(monthlyData.magneticAttraction)}`,
+          isEntityName(insight.name) ? "" : `<h3>Magnetic Attraction</h3>${p(monthlyData.magneticAttraction)}`,
         ].join(""),
       )
     : "";
@@ -745,12 +751,16 @@ function buildChapter3(
         ["Date", todayExportForecast.date],
         ["Personal Day", todayExportForecast.personalDay],
         ["Universal Day", todayExportForecast.universalDay],
-        ["Lucky Day", todayExportForecast.isLuckyDay ? "Yes" : "No"],
-        ["Lucky Date", todayExportForecast.isLuckyDate ? "Yes" : "No"],
-        ["Power Window", todayExportForecast.isPowerWindow ? "Yes" : "No"],
+        ["Tread Softly", todayExportForecast.avoidMajorDecisions ? "Yes — review before committing" : "No"],
       ]),
       p(`${todayExportForecast.focus}
-${todayExportForecast.shortNarrative}${
+${todayExportForecast.shortNarrative}${(() => {
+        const h = isEntityName(insight.name)
+          ? noPrecedentNote(subjectKindOf(insight.name))
+          : todayExportForecast.historicalBaseRate?.summary;
+        return h ? `
+History: ${h}` : "";
+      })()}${
         todayExportForecast.notificationAlert
           ? `
 Alert: ${todayExportForecast.notificationAlert}`

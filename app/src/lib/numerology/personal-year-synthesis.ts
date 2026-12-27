@@ -10,6 +10,7 @@
  
 import type { ChaldeanPYNCompound } from '@/lib/numerology/chaldean-pyn-compounds';
 import { famousBirthdays } from '@/lib/famous-birthdays';
+import type { SubjectKind } from '@/lib/entity';
 import { HISTORICAL_CASES_EXPANSION_200 } from '@/lib/numerology/personal-year-history-expanded';
 import { HISTORICAL_CASES_EXPANSION_300_EXTRA } from '@/lib/numerology/personal-year-history-expanded-2';
 import { HISTORICAL_CASES_EXPANSION_FINAL } from '@/lib/numerology/personal-year-history-expanded-4';
@@ -71,9 +72,13 @@ export interface PrecedentLedgerData {
   /** How common this pair is: birthdays in the target year that share it. */
   baseRate: { sharers: number; birthdays: number; oneIn: number };
   cases: PrecedentLedgerCase[];
+  /** Set when the library has nothing comparable for this kind of subject (a nation or club). */
+  note: string | null;
 }
  
 interface BuildArgs {
+  /** Person, nation or organisation: precedents only ever compare like with like. */
+  subjectKind?: SubjectKind;
   birthDay: number;
   birthMonth: number;
   birthYear?: number;
@@ -127,6 +132,8 @@ interface PairArchetype {
  
 export interface HistoricalCase {
   id: string;
+  /** Every case in the library today is an individual life. */
+  subjectKind?: SubjectKind;
   person: string;
   year: number;
   age: number;
@@ -382,7 +389,7 @@ const EXPANDED_HISTORICAL_CASES: HistoricalCase[] = [
   { id:'pele-1958', person:'Pelé', year:1958, age:18, occupation:'footballer athlete', wealth:'wealthy', relationshipStatus:'single', visibility:'global', eventCategory:'World Cup teenage breakthrough', direct:56, classic:11, directReduced:11, classicReduced:11, domains:d({competition:.96, publicVisibility:.88, reputation:.86, career:.82, legacy:.78, health:.45}), eventIntensity:92, outcome:'triumph', narrative:'Teenage genius became global football myth.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['starred in World Cup victory'], personalityShift:'joyful, brilliant, emergent', protectiveLesson:'Youthful mastery becomes myth when it appears ahead of schedule.' },
   { id:'maradona-1986', person:'Diego Maradona', year:1986, age:26, occupation:'footballer athlete', wealth:'wealthy', relationshipStatus:'partnered', visibility:'global', eventCategory:'World Cup triumph', direct:64, classic:10, directReduced:1, classicReduced:1, domains:d({competition:.96, publicVisibility:.88, reputation:.86, career:.82, legacy:.78, health:.45}), eventIntensity:92, outcome:'triumph', narrative:'Genius, controversy and national symbolism fused in victory.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['carried Argentina', 'produced iconic goals'], personalityShift:'inspired, defiant, chaotic', protectiveLesson:'Victory can include controversy when genius carries shadow.' },
   { id:'senna-1994', person:'Ayrton Senna', year:1994, age:34, occupation:'racing driver athlete', wealth:'wealthy', relationshipStatus:'single', visibility:'global', eventCategory:'fatal San Marino Grand Prix crash', direct:47, classic:11, directReduced:11, classicReduced:11, domains:d({health:.95, security:.94, travel:.86, legacy:.84, publicVisibility:.74}), eventIntensity:95, outcome:'legacy', narrative:'Elite competition met literal speed danger.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['raced despite unsafe weekend climate'], personalityShift:'focused, concerned, exposed', protectiveLesson:'In speed domains, danger language must be read physically.' },
-  { id:'hamilton-2008', person:'Lewis Hamilton', year:2008, age:23, occupation:'racing driver athlete', wealth:'wealthy', relationshipStatus:'single', visibility:'global', eventCategory:'first Formula One championship', direct:18, classic:9, directReduced:9, classicReduced:9, domains:d({competition:.96, publicVisibility:.88, reputation:.86, career:.82, legacy:.78, health:.45}), eventIntensity:92, outcome:'triumph', narrative:'Won his first Formula One title on the final corner of the final race of the season, one year after the 2007 \'Spygate\' scandal — his own McLaren team\'s record Young competition pressure became last-moment championship.00 million fine for possessing a rival\'s stolen technical data — clouded his rookie campaign.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['won title dramatically'], personalityShift:'composed, ambitious, tested', protectiveLesson:'18/9\'s deception theme touched his team before it touched his triumph; the compound\'s warning is that a title can still be won cleanly the year after the sport around you was compromised.' },
+  { id:'hamilton-2008', person:'Lewis Hamilton', year:2008, age:23, occupation:'racing driver athlete', wealth:'wealthy', relationshipStatus:'single', visibility:'global', eventCategory:'first Formula One championship', direct:18, classic:9, directReduced:9, classicReduced:9, domains:d({competition:.96, publicVisibility:.88, reputation:.86, career:.82, legacy:.78, health:.45}), eventIntensity:92, outcome:'triumph', narrative:'Won his first Formula One title on the final corner of the final race of the season, one year after the 2007 \'Spygate\' scandal — his own McLaren team\'s record $100 million fine for possessing a rival\'s stolen technical data — clouded his rookie campaign. Young competition pressure became a last-moment championship.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['won title dramatically'], personalityShift:'composed, ambitious, tested', protectiveLesson:'18/9\'s deception theme touched his team before it touched his triumph; the compound\'s warning is that a title can still be won cleanly the year after the sport around you was compromised.' },
   { id:'jackie-robinson-1947', person:'Jackie Robinson', year:1947, age:28, occupation:'baseball player civil rights pioneer', wealth:'comfortable', relationshipStatus:'married', visibility:'global', eventCategory:'broke MLB color barrier', direct:53, classic:8, directReduced:8, classicReduced:8, domains:d({competition:.96, publicVisibility:.88, reputation:.86, career:.82, legacy:.78, health:.45}), eventIntensity:92, outcome:'legacy', narrative:'Athletic role became civil-rights pressure and historical courage.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['entered MLB under racist hostility'], personalityShift:'restrained, brave, burdened', protectiveLesson:'Competition fields can become moral battlegrounds.' },
   { id:'jesse-owens-1936', person:'Jesse Owens', year:1936, age:23, occupation:'sprinter athlete', wealth:'modest', relationshipStatus:'married', visibility:'global', eventCategory:'Berlin Olympics victories', direct:40, classic:13, directReduced:4, classicReduced:4, domains:d({competition:.96, publicVisibility:.88, reputation:.86, career:.82, legacy:.78, health:.45}), eventIntensity:92, outcome:'legacy', narrative:'Athletic excellence challenged racist political spectacle.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['won four Olympic golds'], personalityShift:'poised, fast, symbolic', protectiveLesson:'Performance can defeat ideology in public view.' },
   { id:'chanel-1921', person:'Coco Chanel', year:1921, age:38, occupation:'fashion designer entrepreneur', wealth:'wealthy', relationshipStatus:'single', visibility:'global', eventCategory:'Chanel No. 5 launched', direct:40, classic:22, directReduced:4, classicReduced:22, domains:d({money:.86, career:.88, leadership:.74, creativeOutput:.72, publicVisibility:.62, legacy:.75}), eventIntensity:92, outcome:'triumph', narrative:'Style, scent and brand identity became luxury infrastructure.', falsePositives:['Expanded library seed; verify against detailed biography before treating as decisive analogue.'], decisions:['launched signature perfume'], personalityShift:'elegant, strategic, independent', protectiveLesson:'A product can become identity when brand mythology is precise.' },
@@ -475,7 +482,7 @@ function pairSimilarity(args: BuildArgs, hist: HistoricalCase, directIntel: Comp
 }
  
 function nearestCluster(args: BuildArgs, directIntel: CompoundIntelligence, classicIntel: CompoundIntelligence) {
-  return HISTORICAL_CASE_LIBRARY
+  return comparableCases(args)
     .map(h => ({ ...h, similarity: pairSimilarity(args, h, directIntel, classicIntel) }))
     .sort((a, b) => b.similarity - a.similarity)
     .slice(0, 6);
@@ -643,6 +650,14 @@ function rawDirectLocal(day: number, month: number, year: number): number {
 function rawClassicLocal(day: number, month: number, year: number): number {
   return digitSumLocal(day) + digitSumLocal(month) + reduceSingleLocal(year);
 }
+const isEntitySubject = (args: BuildArgs) => !!args.subjectKind && args.subjectKind !== 'person';
+/** Library cases comparable with this subject: lives for a person, national/organisational milestones for an entity. */
+function comparableCases(args: BuildArgs): HistoricalCase[] {
+  const kind = args.subjectKind ?? 'person';
+  return HISTORICAL_CASE_LIBRARY.filter(c => (c.subjectKind ?? 'person') === kind);
+}
+export const NO_ENTITY_PRECEDENTS_NOTE = 'No national precedents in the library yet. The case library holds individual lives only, and a nation or club is never compared with a person, so no precedent is shown for this subject.';
+
 function famousMirrorRows(args: BuildArgs): Array<{ name: string; score: number }> {
   const direct = args.directRaw;
   const classic = args.classicRaw;
@@ -661,7 +676,7 @@ function famousMirrorRows(args: BuildArgs): Array<{ name: string; score: number 
     if (p.day === args.birthDay && p.month === args.birthMonth) score += 8;
     if (p.month === args.birthMonth) score += 4;
     return { name: p.name, score: Math.min(100, score), isEntity: (p.tags || []).includes('Entity') };
-  }).filter(r => r.score >= 80 && !r.isEntity).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 3);
+  }).filter(r => r.score >= 80 && r.isEntity === isEntitySubject(args)).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 3);
 }
 
 /** One short, factual description of a historical case, for inline weaving. */
@@ -801,7 +816,7 @@ function buildWovenSynthesis(
 
   // ── Precedents: illustrations, not proof ──────────────────────────────────
   const precedents: string[] = [];
-  const strong = cluster.filter(c => c.similarity >= 0.8).slice(0, shape === 'quiet' ? 1 : 3);
+  const strong = isEntitySubject(args) ? [] : cluster.filter(c => c.similarity >= 0.8).slice(0, shape === 'quiet' ? 1 : 3);
   strong.forEach((c) => {
     const what = shortEvent(c);
     const outcomeWord = c.outcome === 'triumph' ? 'a triumph' : c.outcome === 'loss' ? 'a reversal' : c.outcome === 'legacy' ? 'a legacy' : c.outcome === 'mixed' ? 'a mixed result' : 'a turning point';
@@ -819,6 +834,8 @@ function buildWovenSynthesis(
     if (mirrors.length) proof += ` Famous people carrying the same pair in ${year}: ${mirrors.map(m => `${m.name} (${m.score}% match)`).join(', ')}.`;
   } else if (mirrors.length) {
     proof = `No curated case is close enough to cite, but ${mirrors.map(m => `${m.name} (${m.score}% match)`).join(', ')} carry the same pair in ${year}.`;
+  } else if (isEntitySubject(args)) {
+    proof = NO_ENTITY_PRECEDENTS_NOTE;
   } else {
     proof = `No historical case or famous birthday is close enough to this pair to cite. The engine still uses the nearest cases for weighting, but won't present weak matches as evidence.`;
   }
@@ -855,7 +872,7 @@ function famousBirthdayPersonalYearMirrors(args: BuildArgs): string {
   const classic = args.classicRaw;
   const directRoot = args.directYear;
   const classicRoot = args.classicYear;
-  const rows = famousBirthdays.map(p => {
+  const rows = famousBirthdays.filter(p => (p.tags || []).includes('Entity') === isEntitySubject(args)).map(p => {
     const fd = rawDirectLocal(p.day, p.month, args.targetYear);
     const fc = rawClassicLocal(p.day, p.month, args.targetYear);
     const frd = reduceMasterLocal(fd);
@@ -884,6 +901,7 @@ function makeHistoricalText(
   const uniquePeople = new Set(HISTORICAL_CASE_LIBRARY.map(c => c.person)).size;
   const libraryLine = `Historical calibration library: ${HISTORICAL_CASE_LIBRARY.length} curated milestone cases across ${uniquePeople} famous people. The engine also scans the ${famousBirthdays.length}-entry famous-birthday bank for people whose current Direct/Classic personal-year pattern mirrors this profile.`;
   const famousMirrorText = famousBirthdayPersonalYearMirrors(args);
+  if (isEntitySubject(args)) return `${NO_ENTITY_PRECEDENTS_NOTE}\n\n${famousMirrorText}`;
   const highConfidence = cluster.filter(c => c.similarity >= 0.8).slice(0, 6);
   if (!highConfidence.length) {
     return `${libraryLine}\n\n${famousMirrorText}\n\nClosest historical cluster:\nNo historical analogue crossed the 80% similarity threshold for display. The engine still uses the nearest cases internally for domain weighting, but it will not present weak examples as evidence.`;
@@ -1045,11 +1063,12 @@ function buildPrecedentLedger(
 ): PrecedentLedgerData {
   // The ledger lists exactly the cases it counts: every library case with
   // this exact pair when there are any, otherwise the six closest matches.
-  const exact = HISTORICAL_CASE_LIBRARY
+  const exact = comparableCases(args)
     .filter(c => c.direct === args.directRaw && c.classic === args.classicRaw)
     .map(c => ({ ...c, similarity: pairSimilarity(args, c, directIntel, classicIntel) }))
     .sort((a, b) => b.similarity - a.similarity);
-  const counted = exact.length ? exact : cluster.slice(0, 6);
+  const entity = isEntitySubject(args);
+  const counted = exact.length ? exact : entity ? [] : cluster.slice(0, 6);
   const outcomeCounts: Record<PrecedentOutcome, number> = { triumph: 0, legacy: 0, transition: 0, mixed: 0, loss: 0 };
   for (const c of counted) outcomeCounts[c.outcome] += 1;
 
@@ -1089,6 +1108,7 @@ function buildPrecedentLedger(
     outcomeBasis: exact.length ? 'exact pair' : 'closest matches',
     baseRate: { sharers, birthdays, oneIn: Math.max(1, Math.round(birthdays / sharers)) },
     cases,
+    note: entity && !counted.length ? NO_ENTITY_PRECEDENTS_NOTE : null,
   };
 }
 

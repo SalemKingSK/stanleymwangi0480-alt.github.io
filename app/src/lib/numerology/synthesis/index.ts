@@ -4,6 +4,7 @@
  * Master orchestrator for all cross-module synthesis analyses.
  * Integrates psychomatrix, astrology, and numerology data.
  */
+import { subjectKindOf } from '@/lib/entity';
 import type {
   NumerologyData,
   AstroInsightOutput,
@@ -201,10 +202,13 @@ export function computeSynthesis(
   const sexagenary = getSexagenaryAnalysis(birthYear, birthMonth, birthDay);
   const heavenlyStem = getHeavenlyStem(birthYear, birthMonth, birthDay);
   const earthlyBranch = getEarthlyBranch(birthYear, birthMonth, birthDay);
+  // Nations and clubs are only ever compared with their own kind.
   const personalYearAnalysis = getPersonalYearAnalysis(
     birthDay,
     birthMonth,
     birthYear,
+    undefined,
+    { subjectKind: subjectKindOf(insight.name) },
   );
   const universalYear = getUniversalYear();
   const zodiacRelationships = getZodiacRelationships(chineseZodiacYear(birthDay, birthMonth, birthYear));

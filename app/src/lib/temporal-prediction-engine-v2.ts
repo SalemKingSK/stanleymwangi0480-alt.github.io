@@ -10,7 +10,7 @@
  * ║  Layer  3 — Active Pinnacle (long-arc life theme)                           ║
  * ║  Layer  4 — Active Challenge (resistance pattern)                           ║
  * ║  Layer  5 — Cheiro Climacteric Years (destiny-altering ages)                ║
- * ║  Layer  6 — Cheiro Lucky Dates/Days (favorable date intelligence)           ║
+ * ║  Layer  6 — Cheiro number days & dates (symbolic, not luck)                 ║
  * ║  Layer  7 — Lo Shu Dynamic Activation (grid resonance this year)            ║
  * ║  Layer  8 — Missing Numbers Forecast (annual fill of karmic void)           ║
  * ║  Layer  9 — Repeated Numbers Amplifier (birth-grid concentration)           ║
@@ -95,10 +95,10 @@ export interface DailyForecast {
   personalDay: number;
   universalDay: number;
   dayOfWeek: string;
-  isLuckyDay: boolean;
-  isLuckyDate: boolean;
-  isPowerWindow: boolean;         // lucky day + lucky date combined
+  /** PD 4 and PD 8: review before committing (shown as "Tread Softly"). */
   avoidMajorDecisions: boolean;
+  /** How dated library events on this Personal Day turned out (replaces the old Lucky / Power badges). */
+  historicalBaseRate: HistoricalBaseRate | null;
   focus: string;
   shortNarrative: string;
   notificationAlert: string | null;  // push-alert worthy event?
@@ -172,6 +172,7 @@ import { buildPersonalYearDualEssenceSynthesis } from "@/lib/numerology/personal
 import { lookupCompound } from "@/lib/numerology/chaldean-pyn-compounds";
 import { computeRawPersonalYear, computeRawPersonalYearClassic } from "@/lib/numerology/personal-year-full";
 import { appNow } from "@/lib/time/focus";
+import { personalDayBaseRate, type HistoricalBaseRate } from "@/lib/numerology/historical-base-rates";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // HELPERS
@@ -269,19 +270,19 @@ function buildNumberCounts(d: number, m: number, y: number, psychic: number, des
 const PY_TITLES: Record<number, string> = {
   1:'Year of Beginnings', 2:'Year of Patience', 3:'Year of Expression',
   4:'Year of Foundation', 5:'Year of Change', 6:'Year of the Heart',
-  7:'Year of the Soul', 8:'Year of Power', 9:'Year of Completion',
+  7:'Year of Scrutiny', 8:'Year of Power', 9:'Year of Closure',
   11:'Year of Illumination', 22:'Year of the Master Builder', 33:'Year of the Master Teacher',
 };
 const PY_ONE_LINERS: Record<number, string> = {
   1:'Launch, begin, and seize your independent initiative.',
   2:'Slow down, ally-build, and develop relational intelligence.',
-  3:'Speak, create, and expand your social and creative reach.',
-  4:'Systematize, build, and endure the productive grind.',
-  5:'Embrace necessary change and resist premature anchoring.',
+  3:'Visibility and escalation: what is voiced spreads fast, for praise or for controversy.',
+  4:'Structures under load: foundations either consolidate or show their cracks.',
+  5:'Sudden disruption and realignment: shocks force change, welcome or not.',
   6:'Heal relationships, invest in home and heart, and serve.',
-  7:'Retreat, study deeply, and trust your inner guidance.',
+  7:'Scrutiny and internal reckoning: hidden faults surface; inquiry rewards depth.',
   8:'Harvest what you have earned and claim rightful authority.',
-  9:'Complete, release, forgive, and clear the decks.',
+  9:'Closure and finality: endings arrive, chosen or imposed; accounts are settled.',
   11:'Serve as a channel — intuition peaks; guard the nervous system.',
   22:'Build at scale, but only on foundations you have verified.',
   33:'Teach from overflow, not depletion; care must include yourself.',
@@ -345,7 +346,7 @@ function getClimatericNote(age: number, py: number, lp: number, pinnacle: number
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LAYER 6 — CHEIRO LUCKY DATES INTELLIGENCE
+// LAYER 6 — CHEIRO NUMBER DAYS & DATES (symbolic correspondences, not luck)
 // ─────────────────────────────────────────────────────────────────────────────
 
 function getCheiroDayIntelligence(
@@ -356,7 +357,7 @@ function getCheiroDayIntelligence(
   const data = CHEIRO_DATA[psychicNum] || CHEIRO_DATA[1];
   const { luckyDays, ownDates, compatibleNumbers, strongPeriod, strongMonths } = data;
 
-  // Find lucky dates in current month
+  // The number's dates in the current month (clamped to its length)
   const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
   const luckyDatesThisMonth: number[] = [];
   for (const d of ownDates) {
@@ -371,27 +372,27 @@ function getCheiroDayIntelligence(
   }
   luckyDatesThisMonth.sort((a, b) => a - b);
 
-  // Find next "power window" = lucky date that falls on a lucky day
+  // First of the number's dates this month that also falls on one of its weekdays
   let nextPowerWindow = '';
   for (const d of luckyDatesThisMonth) {
     const dow = new Date(currentYear, currentMonth - 1, d).getDay();
     const dayName = DAY_NAMES[dow];
     if (luckyDays.includes(dayName)) {
-      nextPowerWindow = `${MONTH_NAMES_SHORT[currentMonth - 1]} ${d} (${dayName}) — Own-date + Lucky Day conjunction`;
+      nextPowerWindow = `${MONTH_NAMES_SHORT[currentMonth - 1]} ${d} (${dayName}) — the number's date on one of its weekdays`;
       break;
     }
   }
   if (!nextPowerWindow && luckyDatesThisMonth.length > 0) {
     const d = luckyDatesThisMonth[0];
     const dow = new Date(currentYear, currentMonth - 1, d).getDay();
-    nextPowerWindow = `${MONTH_NAMES_SHORT[currentMonth - 1]} ${d} (${DAY_NAMES[dow]}) — Own-date`;
+    nextPowerWindow = `${MONTH_NAMES_SHORT[currentMonth - 1]} ${d} (${DAY_NAMES[dow]}) — the number's date`;
   }
 
   // Strong period note
   const isInStrongPeriod = strongMonths.includes(currentMonth);
   const strongPeriodNote = isInStrongPeriod
-    ? `⚡ You are currently IN Cheiro's strong period for Number ${psychicNum} (${strongPeriod}). All initiatives taken this month carry amplified frequency — especially on ${luckyDays.join(' and ')}.`
-    : `Your strong period is ${strongPeriod}. Protect important actions for this window when possible.`;
+    ? `This month falls in Cheiro's strong period for Number ${psychicNum} (${strongPeriod}), a window of emphasis for the number's themes in his system. It is a symbolic correspondence, not a forecast of favour.`
+    : `Cheiro's strong period for Number ${psychicNum} is ${strongPeriod}: a symbolic window of emphasis, not a forecast of favour.`;
 
   // Avoid dates: days reducing to challenging numbers (4 and 8 for most, unless that IS their number)
   const avoidNums = [4, 8].filter(n => !ownDates.map(d => reduceNum(d)).includes(n) && !compatibleNumbers.includes(n));
@@ -759,13 +760,13 @@ function calcProbabilityScores(
 const PD_FOCUS: Record<number, string> = {
   1:'Initiate, assert yourself, make independent decisions',
   2:'Cooperate, listen deeply, sign nothing without re-reading',
-  3:'Communicate, create, and expand your social reach',
-  4:'Systematize, execute methodically, handle practical matters',
-  5:'Expect the unexpected; stay flexible and keep energy high',
+  3:'Communicate with care: words travel further and faster than usual',
+  4:'Check structures and load: inspect before you build on anything',
+  5:'Expect disruption; keep plans flexible and buffers ready',
   6:'Tend relationships, home, and responsibilities with care',
-  7:'Reflect, study, trust intuition over surface information',
-  8:'Handle financial decisions, claim authority, close deals',
-  9:'Complete, forgive, release what has run its course',
+  7:'Scrutinise: verify facts and look for what is hidden',
+  8:'Audit exposure: stress-test money, contracts and authority decisions before committing',
+  9:'Close out: finish, settle, and prepare for endings',
   11:'Serve as a channel: counsel, mediate, follow the still voice — and log what it says',
   22:'Build deliberately: verify foundations before adding weight',
   33:'Teach and care — from overflow, not depletion',
@@ -774,13 +775,13 @@ const PD_FOCUS: Record<number, string> = {
 const PD_SHORT: Record<number, string> = {
   1:'A day to lead, not to follow. Begin what matters.',
   2:'A day of subtle power. The quiet word achieves more than force.',
-  3:'A day of charm and expression. Share your ideas — they land well.',
-  4:'A day of honest labor. The grind produces gold.',
-  5:'A day of surprises. Stay loose; the plan will change.',
+  3:'A day of visibility. Messages spread quickly, whether they win support or stir controversy.',
+  4:'A day of strain on structures. Weak points show under load; sound ones hold.',
+  5:'A day of disruption. Shocks and sudden changes are more likely than usual; the plan may have to change.',
   6:'A day of the heart. Tend your people and your space.',
-  7:'A day of depth. What does your gut say that your mind dismisses?',
-  8:'A day of consequence. Decisions made today carry lasting weight.',
-  9:'A day of release. Complete one thing before starting another.',
+  7:'A day of scrutiny. Questions get asked and hidden faults can surface.',
+  8:'A day of consequence. Decisions carry lasting weight in both directions, so check the downside first.',
+  9:'A day of closure. Endings and final decisions, chosen or imposed.',
   11:'A day of heightened signal. Separate insight from anxiety.',
   22:'A day for architecture. Plan before you pour.',
   33:'A day of service. Give from abundance, not absence.',
@@ -797,26 +798,19 @@ function generateDailyForecast(
   const pd = calcPersonalDay(py, cm, cd);
   const ud = calcUniversalDay(cy, cm, cd);
   const dayOfWeek = DAY_NAMES[d.getDay()];
-  const psychicNum = calcPsychicNumber(birthDay);
-  const cheiro = CHEIRO_DATA[psychicNum] || CHEIRO_DATA[1];
-
-  const isLuckyDay = cheiro.luckyDays.includes(dayOfWeek);
-  const isLuckyDate = cheiro.ownDates.includes(cd) || cheiro.compatibleNumbers.includes(reduceNum(cd));
-  const isPowerWindow = isLuckyDay && isLuckyDate;
-
-  // "Avoid major decisions" heuristic: PD 4 or 8 on a non-lucky day, or PD = challenge
-  const avoidMajorDecisions = (pd === 4 || pd === 8) && !isLuckyDay;
+  // "Tread softly": PD 4 (strain on structures) and PD 8 (consequence) are
+  // review-before-committing days. No weekday "lucky" exemption: those
+  // badges were formula-driven and did not match the historical record.
+  const avoidMajorDecisions = pd === 4 || pd === 8;
 
   // Notification alert logic
   let notificationAlert: string | null = null;
-  if (isPowerWindow) {
-    notificationAlert = `⚡ Power Window: Today (${MONTH_NAMES_SHORT[cm-1]} ${cd}, ${dayOfWeek}) is both a lucky date AND your lucky day of the week — your strongest activation this month. Initiate important actions.`;
+  if (avoidMajorDecisions) {
+    notificationAlert = pd === 8
+      ? `⚠️ PD 8 — risk audit: money, contracts and authority decisions carry lasting weight today, in either direction. Stress-test the downside and review rather than sign.`
+      : `⚠️ PD 4 — structures under load: approach major financial or contractual decisions with extra caution today. Review rather than sign.`;
   } else if (pd === py) {
-    notificationAlert = `✦ Today's Personal Day (${pd}) matches your Personal Year (${py}) — a moment of peak alignment with this year's primary theme. High-leverage timing.`;
-  } else if (pd === 8 && isLuckyDay) {
-    notificationAlert = `💎 PD 8 on a lucky day — financial and authority decisions made today carry unusual weight and potential. Seize material opportunities.`;
-  } else if (avoidMajorDecisions) {
-    notificationAlert = `⚠️ PD ${pd} — approach major financial or contractual decisions with extra caution today. Review rather than sign.`;
+    notificationAlert = `✦ Today's Personal Day (${pd}) repeats your Personal Year (${py}): the year's theme is at its most concentrated today, in either direction.`;
   }
 
   return {
@@ -824,10 +818,8 @@ function generateDailyForecast(
     personalDay: pd,
     universalDay: ud,
     dayOfWeek,
-    isLuckyDay,
-    isLuckyDate,
-    isPowerWindow,
     avoidMajorDecisions,
+    historicalBaseRate: personalDayBaseRate(pd),
     focus: PD_FOCUS[pd] || 'Navigate today with awareness',
     shortNarrative: PD_SHORT[pd] || '',
     notificationAlert,
@@ -867,10 +859,10 @@ const CONTRADICTION_RULES: ContradictionRule[] = [
   {
     condA: (py) => py === 7,
     condB: (_, __, ___, lp) => lp === 1 || lp === 8,
-    labelA: 'PY 7 — Retreat inward; this is a Soul Year',
+    labelA: 'PY 7 — Scrutiny and internal reckoning',
     labelB: 'Life Path 1/8 — Your nature is outward action and material authority',
-    tension: 'The Soul Year requires withdrawal and reflection; your Life Path\'s natural orientation is toward external achievement and visible influence. Forced retreat feels like failure to your constitution.',
-    resolution: 'Reframe: the PY 7\'s retreat is STRATEGIC preparation for the PY 8\'s harvest. What you study, integrate, and clarify this year becomes the competitive advantage of next year\'s authority claims. Introduce the concept of "deep work" to your identity.',
+    tension: 'The 7 year brings scrutiny, review and internal reckoning; your Life Path\'s natural orientation is toward external achievement and visible influence. Being examined, or slowed while faults are found, can feel like failure to your constitution.',
+    resolution: 'Reframe: the PY 7\'s scrutiny is preparation for what follows. What you study, integrate, and clarify this year becomes the competitive advantage of next year\'s authority claims. Introduce the concept of "deep work" to your identity.',
   },
   {
     condA: (py) => py === 5,
@@ -938,13 +930,13 @@ function detectContradictions(
 const CAREER_BY_PY: Record<number, string> = {
   1:'This is the year to launch, not to wait. The PY 1 field strongly favors new ventures, independent initiatives, and breaking from institutional dependency. Collaborations requiring you to subordinate your vision will stall — prefer the solo or founder role.',
   2:'Advancement comes from behind the scenes. The PY 2 rewards patience, alliance-building, and detail work. Do not force promotions or launches — use this year to position yourself for the PY 3 breakthrough.',
-  3:'Visibility is your career asset this year. Speaking, writing, presenting, and creative output all attract disproportionate reward. Choose ONE vehicle for your voice and commit to it.',
-  4:'The year of building systems and enduring the grind. No shortcuts will hold. Establish processes, document work, and accept that invisible daily effort is the currency of durable success.',
-  5:'Multiple opportunities will arrive and depart with unusual speed. Change of role, sector, or location is highly favored. One caution: do not abandon viable long-term structures on impulse.',
+  3:'Visibility rises this year, and so does exposure: speaking, writing and presenting travel further than usual, and so do mistakes and controversies. Historically 3 years have escalated both reputations and scandals. Choose ONE vehicle for your voice and check what it says before it spreads.',
+  4:'Structures come under load this year. Systems, contracts and teams either consolidate or show their cracks; shortcuts tend to be exposed. Establish processes, document work, and find weak points before others do.',
+  5:'Sudden change is more likely than usual: roles, sectors, markets or locations can shift quickly, by choice or by shock. The same cycle has brought both breakthroughs and disruptions. Keep buffers, and do not abandon viable long-term structures on impulse.',
   6:'Career advances through service and relationship. Leadership by nurturing is the winning mode. Real estate, health, education, and design fields are especially activated.',
-  7:'Career progresses through deep specialization. Research, mastery, and the courage to go deep into a narrow field rather than wide across many is the winning strategy. Avoid high-profile launches.',
+  7:'Scrutiny is the career theme: audits, reviews, investigations and hard internal questions are more likely, and hidden faults tend to surface. The same cycle rewards deep specialisation and research. Verify before launching anything high-profile.',
   8:'The harvest year. Promotions, major contracts, and authority assignments cluster here for those who have built their foundation. Step into leadership; make significant financial decisions.',
-  9:'Let what is finished be finished. End ventures that have no more yield. Clear the board for the PY 1. Legacy work — books, final projects, culminating achievements — flourishes in the Year 9.',
+  9:'Closure arrives this year, sometimes chosen and often imposed: roles, ventures and arrangements reach their end. Legacy work, final projects and culminating achievements also complete in 9 years. Plan for what ends rather than assuming continuity.',
   11:'A master 11 year carries the 2\'s diplomacy at nervous-system voltage. Career advances through counsel, mediation, intuition, and the quality of your alliances — not loud launches. Visibility that finds you is often symbolic; guard against the 11\'s shadow of self-doubt and second-guessing decisive moments.',
   22:'The rarest builder\'s window in the cycle: the master 22 field supports institutions, platforms, teams, and structures intended to outlast you. But the 22 punishes unverified foundations — every pillar you pour without checking the ground becomes the year\'s bill. Scale patiently; audit before expanding.',
   33:'The master 33 year channels the 6\'s service at teacher\'s voltage. Career currency is what you give: mentoring, teaching, healing, organizing for others. The shadow is self-erasure — delegating your own platform away. Lead by lifting, but keep your name on the work.',
