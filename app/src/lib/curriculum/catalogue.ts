@@ -28,7 +28,7 @@ import { yearDiveOracle } from "@/lib/cosmic-fate/oracle";
 import { analyzeNumber } from "@/lib/loshu-analysis";
 import { COMPOUNDS as PYN_COMPOUNDS } from "@/lib/numerology/chaldean-pyn-compounds";
 import { futureTexts } from "@/lib/zodiac/futures";
-import { codexAnimal, codexAnimalKey, codexNumber, codexNumbersFor, animalName } from "@/lib/codex";
+import { codexAnimal, codexAnimalKey, codexNumber, codexNumbersFor, animalName, codexSignFor, codexSignKey } from "@/lib/codex";
 import { hasHandbook, hasZodiacs } from "@/lib/handbook/store";
 import { FOUNDATION_KEYS } from "@/lib/handbook/zodiacs";
 import { birthSeason, HB_ELEMENTS, HB_SEASONS, HB_WESTERN } from "@/lib/handbook/types";
@@ -213,6 +213,8 @@ export const K = {
   codexNumber: (n: number) => `Codex ${n}`,
   /** The Animal Codex entry for an animal (the Rabbit is read as the Cat). */
   codexAnimal: (animal: string) => `${animalName(animal)} Codex`,
+  /** The Western Sign Codex entry for a Sun sign. */
+  codexSign: (sign: string) => `${sign} Sign Codex`,
   period: (period: string, n: number) => `${period} Period · ${n}`,
   karmicDebt: (n: number, foundIn: string) => `Debt ${n} in ${foundIn}`,
   missing: (n: number) => `Missing ${n}`,
@@ -305,6 +307,7 @@ function codexParts(entry: { layers: { id: string; title: string }[] } | null): 
 }
 const codexNumberOf = (v: string) => codexNumber(Number(/Codex (\d+)/.exec(v)?.[1] ?? 0));
 const codexAnimalOf = (v: string) => codexAnimal(/^(\w+) Codex/.exec(v)?.[1] ?? "");
+const codexSignOf = (v: string) => codexSignFor(/^(\w+) Sign Codex/.exec(v)?.[1] ?? "", false);
 
 const FOUND_DEFS: [SectionKey, string, string][] = [
   ["horoscope", "Your Chinese Horoscope", "Your year, animal moon and animal hour — the outer, inner and first-impression layers of the chart."],
@@ -401,6 +404,13 @@ export const FIELDS: FieldDef[] = [
     variants: (c) => {
       const k = codexAnimalKey(c.insight.sign);
       return k ? [K.codexAnimal(k)] : [];
+    } },
+  { id: "astro.codex.western", module: A, topic: "The Western Sign Codex", label: "Western Sign Codex", kind: "chart", anchor: "astro.codex.western",
+    where: "Astrology › The Western Sign Codex › Layers", blurb: "Each of the twelve Western signs in layers — archetype and order codes, mind and speech, relationships and gold-digging, motherhood, wealth, the body's power point and the cusps — with the Western Matrix (Chinese counterparts, wealth ranks and the Ages) and the Body Map with its Venus loyalty rules.",
+    parts: (v) => codexParts(codexSignOf(v)),
+    variants: (c) => {
+      const k = codexSignKey(c.insight.western_sign);
+      return k ? [K.codexSign(k)] : [];
     } },
   { id: "astro.decan", module: A, topic: "Deep Synthesis", label: "Decan", kind: "chart", anchor: "astro.synthesis",
     where: "Astrology › Deep Synthesis › decan card", blurb: "The 36 ten-degree decans of the Western zodiac.",

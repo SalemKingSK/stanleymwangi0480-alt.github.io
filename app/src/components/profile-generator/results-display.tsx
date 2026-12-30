@@ -18,7 +18,7 @@ import type {
 import { AstroDisplay } from "./astro-display";
 import { NumerologyDisplay } from "./numerology-display";
 import { PrecedentLedger } from "@/components/personal-year/precedent-ledger";
-import { NumberCodexPanel, AnimalCodexPanel } from "@/components/codex/codex-panel";
+import { NumberCodexPanel, AnimalCodexPanel, WesternCodexPanel } from "@/components/codex/codex-panel";
 import { CosmicFateMap } from "./cosmic-fate-map";
 import { personalYearBaseRate, noPrecedentNote } from "@/lib/numerology/historical-base-rates";
 import { SubjectContext, subjectKindOf, isEntityKind, type SubjectKind } from "@/lib/entity";
@@ -2113,6 +2113,15 @@ export function ResultsDisplay({
                       icon={<ScrollText size={16} />}
                     >
                       <AnimalCodexPanel sign={insight.sign} />
+                    </CollapsibleSection>
+                  </div>
+                  <div data-study-anchor="astro.codex.western">
+                    <CollapsibleSection
+                      title="The Western Sign Codex"
+                      subtitle={`Your ${insight.western_sign} in layers — archetype, mind, love, wealth, the body's power point & the Western Matrix`}
+                      icon={<ScrollText size={16} />}
+                    >
+                      <WesternCodexPanel sign={insight.western_sign} cusp={insight.western_cusp} />
                     </CollapsibleSection>
                   </div>
                   <div data-study-anchor="astro.profiler">

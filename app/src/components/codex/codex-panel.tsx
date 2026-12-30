@@ -2,7 +2,7 @@
 
 /**
  * The Codex panels — the Number Codex (numerology tab) and the Animal Codex
- * (astrology tab). Laid out like the Psychic Number panel: numbered layers,
+ * (astrology tab), and the Western Sign Codex beside it. Laid out like the Psychic Number panel: numbered layers,
  * one open at a time, each with its own Listen player and Curriculum tag.
  */
 import React, { useEffect, useMemo, useState } from "react";
@@ -17,10 +17,16 @@ import {
   codexAnimalKey,
   codexNumber,
   codexNumbersFor,
+  codexSignFor,
+  codexSignKey,
+  CODEX_SIGNS,
+  SIGN_GLYPH,
+  SIGN_BODY,
   enemyOf,
   type CodexEntry,
   type CodexLayer,
 } from "@/lib/codex";
+import { useIsEntity } from "@/lib/entity";
 import { AccordionContentWithPlayer } from "@/components/profile-generator/accordion-content-with-player";
 
 const contentVariants = {
@@ -94,7 +100,27 @@ function TrineMatrix({ animal }: { animal: string }) {
   );
 }
 
-function LayerList({ entry, field, variant, animal }: { entry: CodexEntry; field: string; variant: string; animal?: string }) {
+const ELEMENT_OF: Record<string, string> = { Aries: "Fire", Leo: "Fire", Taurus: "Earth", Cancer: "Water", Scorpio: "Water", Pisces: "Water" };
+
+/** The twelve signs in order, the reading's sign highlighted. */
+function WesternWheel({ sign, body }: { sign: string; body?: boolean }) {
+  return (
+    <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 mb-4" aria-label={body ? "The Body Map" : "The Western Wheel"}>
+      {CODEX_SIGNS.map((s, i) => {
+        const mine = s === sign;
+        return (
+          <div key={s} className={`px-2 py-1.5 rounded-lg border text-center ${mine ? "border-amber-400/60 bg-amber-500/10" : "border-white/10 bg-slate-900/40"}`}>
+            <div className={`text-[15px] leading-none ${mine ? "text-amber-300" : "text-purple-300/80"}`} aria-hidden>{SIGN_GLYPH[s]}</div>
+            <div className={`font-cinzel text-[10.5px] font-semibold mt-1 ${mine ? "text-amber-200" : "text-stone-300"}`}>{s}</div>
+            <div className="text-[9.5px] text-stone-400">{body ? SIGN_BODY[s] : `${i + 1}${["st", "nd", "rd"][i] ?? "th"}${ELEMENT_OF[s] ? ` · ${ELEMENT_OF[s]}` : ""}`}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function LayerList({ entry, field, variant, animal, sign }: { entry: CodexEntry; field: string; variant: string; animal?: string; sign?: string }) {
   const [open, setOpen] = useState<string | null>(entry.layers[0]?.id ?? null);
   useEffect(() => setOpen(entry.layers[0]?.id ?? null), [entry]);
   let lastGroup: string | undefined;
@@ -137,6 +163,7 @@ function LayerList({ entry, field, variant, animal }: { entry: CodexEntry; field
                     <div className="pb-6">
                       <div className={`p-4 rounded-xl border-l-2 text-sm leading-relaxed text-stone-300 ${tone.card}`}>
                         {layer.matrix && animal && <TrineMatrix animal={animal} />}
+                        {sign && (layer.matrix || (layer as { bodyMap?: boolean }).bodyMap) && <WesternWheel sign={sign} body={!layer.matrix} />}
                         <AccordionContentWithPlayer text={layer.text} study={{ field, variant, part: layer.id }} />
                       </div>
                     </div>
@@ -248,6 +275,59 @@ export function AnimalCodexPanel({ sign }: { sign: string }) {
           </div>
           <PerspectiveNote entry={entry} name={animalName(picked)} />
           <LayerList entry={entry} field={field} variant={K.codexAnimal(picked)} animal={picked} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The Western Sign Codex: the reading's Sun sign first, any other sign on request. */
+export function WesternCodexPanel({ sign, cusp }: { sign: string; cusp?: string | null }) {
+  const own = codexSignKey(sign) ?? "Aries";
+  const near = codexSignKey(cusp ?? "");
+  const entity = useIsEntity();
+  const [picked, setPicked] = useState<string>(own);
+  useEffect(() => setPicked(own), [own]);
+  const [browse, setBrowse] = useState(false);
+  const entry = useMemo(() => codexSignFor(picked, entity), [picked, entity]);
+  const field = "astro.codex.western";
+  const label = (s: string) => `${SIGN_GLYPH[s] ?? ""} ${s}`.trim();
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Chip choice={{ key: own, label: label(own), note: "your Sun sign" }} active={picked === own} hint={`${field}|${K.codexSign(own)}`} onPick={() => setPicked(own)} />
+        {near && near !== own && (
+          <Chip choice={{ key: near, label: label(near), note: "your cusp" }} active={picked === near} hint={`${field}|${K.codexSign(near)}`} onPick={() => setPicked(near)} />
+        )}
+        <button
+          type="button"
+          data-no-study-open
+          onClick={() => setBrowse((b) => !b)}
+          aria-expanded={browse}
+          className="px-3 py-1.5 rounded-full border border-dashed border-white/15 text-[11px] text-stone-400 hover:text-purple-200"
+        >
+          {browse ? "Hide other signs" : "Explore every sign"}
+        </button>
+      </div>
+      {browse && (
+        <div className="flex flex-wrap gap-1.5">
+          {CODEX_SIGNS.filter((s) => s !== own && s !== near).map((s) => (
+            <Chip key={s} choice={{ key: s, label: label(s) }} active={picked === s} hint={`${field}|${K.codexSign(s)}`} onPick={() => setPicked(s)} />
+          ))}
+        </div>
+      )}
+      {entry && (
+        <div>
+          <div className="mt-2 mb-1">
+            <div className="font-cinzel text-[15px] font-bold text-amber-200">
+              {SIGN_GLYPH[picked]} {entry.title}
+            </div>
+            {entry.subtitle && <div className="text-[11px] uppercase tracking-widest text-purple-300/70 mt-0.5">{entry.subtitle}</div>}
+          </div>
+          {entity && (
+            <p className="text-[11.5px] italic text-stone-400 mb-1">Read for a nation or organisation: the layers on relationships, the body and motherhood are kept for people.</p>
+          )}
+          <LayerList entry={entry} field={field} variant={K.codexSign(picked)} sign={picked} />
         </div>
       )}
     </div>
